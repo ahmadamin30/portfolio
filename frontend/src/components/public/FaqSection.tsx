@@ -235,22 +235,8 @@ export const FaqSection: React.FC = () => {
       id="faq"
       dir={dir}
       aria-labelledby="faq-heading"
-      className="relative w-full py-24 sm:py-32 px-6 sm:px-12 lg:px-20 overflow-hidden bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
+      className="relative w-full py-24 sm:py-32 px-6 sm:px-12 lg:px-20 overflow-hidden bg-transparent text-zinc-900 dark:text-zinc-100 transition-colors duration-300"
     >
-      {/* Atmosphere 1: Ambient Radial Glows */}
-      <div aria-hidden="true" className="absolute inset-0 z-0 pointer-events-none overflow-hidden">
-        <div className="absolute top-1/4 end-1/4 w-[520px] h-[520px] rounded-full opacity-[0.03] dark:opacity-[0.045] blur-[150px] bg-sky-500" />
-        <div className="absolute bottom-1/4 start-1/4 w-[460px] h-[460px] rounded-full opacity-[0.025] dark:opacity-[0.035] blur-[140px] bg-indigo-500" />
-      </div>
-
-      {/* Atmosphere 2: Unified SVG Film Grain Overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-0 w-full h-full opacity-[0.14] dark:opacity-[0.18] mix-blend-overlay pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='faqNoiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23faqNoiseFilter)'/%3E%3C/svg%3E")`,
-        }}
-      />
 
       <div className="relative z-10 w-full max-w-4xl mx-auto">
         {/* Section Editorial Header */}

@@ -110,49 +110,102 @@ const HomePageContent: React.FC = () => {
         {/* Top Hero Section (Sticky z-0 Minimal Editorial Canvas) */}
         <HeroSection />
 
-        {/* Section 01: About (Slides up with z-10 to cover sticky Hero) */}
-        <AboutSection />
+        {/* Unified Post-Hero Atmospheric Canvas (Seamless deep dark-navy/charcoal atmosphere across ALL sections) */}
+        <div className="relative z-10 w-full bg-zinc-50 dark:bg-[#090d14] transition-colors duration-300">
+          {/* Shared Deep Dark-Navy / Charcoal Ambient Backdrop & Soft Radial Blue/Slate Glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+            {/* Base deep atmospheric navy-charcoal gradient matching Hero FogBackground */}
+            <div className="absolute inset-0 bg-gradient-to-b from-zinc-50 via-slate-50/70 to-zinc-50 dark:from-[#0b111c] dark:via-[#090d14] dark:to-[#0a101a]" />
 
-        {/* Subsequent Sections Wrapper (Remains z-10 above sticky Hero) */}
-        <div className="relative z-10 w-full bg-zinc-50 dark:bg-[#09090b] transition-colors duration-300">
-          {/* Section 02: Projects (Interactive Floating Cursor Showcase) */}
-          <ScrollRevealSection id="projects" className="py-20 px-4 sm:px-8 max-w-6xl mx-auto w-full">
-            <ProjectShowcase title={t('nav.projects')} />
-          </ScrollRevealSection>
+            {/* Soft Radial Glow 1: Upper About / Portrait region */}
+            <div
+              className="absolute inset-x-0 top-0 h-[1200px] opacity-60 dark:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(ellipse 75% 48% at 78% 18%, rgba(14, 165, 233, 0.055), transparent 72%)',
+              }}
+            />
 
-          {/* Section 03: Skills (Interactive LogoLoop Tech Arsenal) */}
-          <SkillsSection />
+            {/* Soft Radial Glow 2: Mid-Upper Projects / Skills region */}
+            <div
+              className="absolute inset-x-0 top-[26%] h-[1400px] opacity-55 dark:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(ellipse 70% 52% at 18% 45%, rgba(30, 64, 175, 0.075), transparent 72%)',
+              }}
+            />
 
-          {/* Section 04: Services & Capabilities (Integrated Workflow) */}
-          <ServicesSection />
+            {/* Soft Radial Glow 3: Services / FAQ region */}
+            <div
+              className="absolute inset-x-0 top-[56%] h-[1300px] opacity-55 dark:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(ellipse 72% 50% at 80% 42%, rgba(56, 189, 248, 0.048), transparent 72%)',
+              }}
+            />
 
-          {/* Section 05: Frequently Asked Questions (Standalone Editorial Accordion) */}
-          <FaqSection />
+            {/* Soft Radial Glow 4: Lower Contact / Footer region */}
+            <div
+              className="absolute inset-x-0 bottom-0 h-[1000px] opacity-55 dark:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(ellipse 75% 55% at 30% 75%, rgba(14, 165, 233, 0.05), transparent 72%)',
+              }}
+            />
 
-          {/* Section 06: Contact & Inquiries (Direct Channels & Message Form) */}
-          <ContactSection />
+            {/* Unified Fine Analog Film Grain */}
+            <div
+              className="absolute inset-0 w-full h-full opacity-[0.06] dark:opacity-[0.09] mix-blend-overlay"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='unifiedCanvasNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23unifiedCanvasNoise)'/%3E%3C/svg%3E")`,
+              }}
+            />
+          </div>
 
-          {/* Minimal Footer */}
-          <footer className="py-10 px-4 text-center flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-zinc-500 border-t border-zinc-200 dark:border-zinc-900/60 mt-12">
-            <span>&copy; {new Date().getFullYear()} ADVAX. All rights reserved.</span>
-            <span className="text-zinc-300 dark:text-zinc-800">|</span>
-            <button
-              type="button"
-              onClick={handleReplayIntro}
-              className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Replay Intro</span>
-            </button>
-            <span className="text-zinc-300 dark:text-zinc-800">|</span>
-            <Link
-              to="/admin/login"
-              className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-            >
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-              <span>CMS Admin</span>
-            </Link>
-          </footer>
+          {/* All Sections Stack Above Unified Atmospheric Backdrop */}
+          <div className="relative z-10 w-full">
+            {/* Section 01: About (Editorial Split, Scroll Highlight & Journey Timeline) */}
+            <AboutSection />
+
+            {/* Section 02: Projects (Interactive Floating Cursor Showcase) */}
+            <ScrollRevealSection id="projects" className="py-20 px-4 sm:px-8 max-w-6xl mx-auto w-full">
+              <ProjectShowcase title={t('nav.projects')} />
+            </ScrollRevealSection>
+
+            {/* Section 03: Skills (Split Editorial Interactive Inspector) */}
+            <SkillsSection />
+
+            {/* Section 04: Services (4-Card Editorial Bento Grid) */}
+            <ServicesSection />
+
+            {/* Section 05: Frequently Asked Questions (Standalone Editorial Accordion) */}
+            <FaqSection />
+
+            {/* Section 06: Contact & Inquiries (Direct Channels & Message Form) */}
+            <ContactSection />
+
+            {/* Minimal Footer */}
+            <footer className="py-10 px-4 text-center flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-zinc-500 border-t border-zinc-200 dark:border-white/[0.06] mt-12">
+              <span>&copy; {new Date().getFullYear()} ADVAX. All rights reserved.</span>
+              <span className="text-zinc-300 dark:text-zinc-800">|</span>
+              <button
+                type="button"
+                onClick={handleReplayIntro}
+                className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Replay Intro</span>
+              </button>
+              <span className="text-zinc-300 dark:text-zinc-800">|</span>
+              <Link
+                to="/admin/login"
+                className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                <span>CMS Admin</span>
+              </Link>
+            </footer>
+          </div>
         </div>
       </motion.main>
     </div>

@@ -1,4 +1,4 @@
-﻿import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Mail,
@@ -188,8 +188,11 @@ const getContactCopy = (lang: string): ContactCopy => {
 };
 
 export const ContactSection: React.FC = () => {
-  const { settings, socialLinks, language, dir } = usePublicPortfolio();
+  const { settings, socialLinks, language, dir, selectedServiceInquiry } = usePublicPortfolio();
   const copy = useMemo(() => getContactCopy(language), [language]);
+  const nameInputRef = useRef<HTMLInputElement | null>(null);
+  const lastAutoMessageRef = useRef<string>('');
+  const [subjectHighlighted, setSubjectHighlighted] = useState<boolean>(false);
 
   const [formData, setFormData] = useState<ContactFormData>({
     name: '',
@@ -202,6 +205,50 @@ export const ContactSection: React.FC = () => {
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
+
+  // Auto-prefill inquiry subject and starter message when triggered from a Services card CTA
+  useEffect(() => {
+    if (!selectedServiceInquiry) return;
+
+    const { serviceName } = selectedServiceInquiry;
+    const prefilledSubject =
+      language === 'ar'
+        ? `استفسار عن مشروع: ${serviceName}`
+        : language === 'tr'
+        ? `Proje Talebi: ${serviceName}`
+        : `Project Inquiry: ${serviceName}`;
+
+    const starterMessage =
+      language === 'ar'
+        ? `مرحباً أحمد، أود مناقشة مشروع يتعلق بـ ${serviceName}.`
+        : language === 'tr'
+        ? `Merhaba Ahmad, ${serviceName} kapsamında bir proje hakkında görüşmek istiyorum.`
+        : `Hi Ahmad, I'd like to discuss a project involving ${serviceName}.`;
+
+    setFormData((prev) => {
+      const shouldReplaceMessage =
+        !prev.message.trim() || prev.message === lastAutoMessageRef.current;
+      return {
+        ...prev,
+        subject: prefilledSubject,
+        message: shouldReplaceMessage ? starterMessage : prev.message,
+      };
+    });
+    lastAutoMessageRef.current = starterMessage;
+    setErrors((prev) => ({ ...prev, subject: undefined, message: undefined }));
+    setStatus((prev) => (prev === 'success' ? 'idle' : prev));
+    setSubjectHighlighted(true);
+
+    const highlightTimer = window.setTimeout(() => setSubjectHighlighted(false), 2200);
+    const focusTimer = window.setTimeout(() => {
+      nameInputRef.current?.focus({ preventScroll: true });
+    }, 650);
+
+    return () => {
+      window.clearTimeout(highlightTimer);
+      window.clearTimeout(focusTimer);
+    };
+  }, [selectedServiceInquiry, language]);
 
   // Dynamic Contact & Social Details
   const emailAddress = settings?.contactEmail || settings?.emailContact || 'contact@advax.dev';
@@ -481,6 +528,7 @@ export const ContactSection: React.FC = () => {
                     {copy.nameLabel}
                   </label>
                   <input
+                    ref={nameInputRef}
                     id="contact-name"
                     name="name"
                     type="text"
@@ -538,7 +586,11 @@ export const ContactSection: React.FC = () => {
                   onChange={handleInputChange}
                   placeholder={copy.subjectPlaceholder}
                   disabled={status === 'loading'}
-                  className="w-full bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 focus:border-cyan-500/80 focus:ring-1 focus:ring-cyan-500/40 rounded-xl px-4 py-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition-all focus:bg-white dark:focus:bg-zinc-950"
+                  className={`w-full bg-zinc-50 dark:bg-zinc-950/70 border rounded-xl px-4 py-3 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-600 outline-none transition-all focus:bg-white dark:focus:bg-zinc-950 ${
+                    subjectHighlighted
+                      ? 'border-sky-400/80 ring-1 ring-sky-400/40'
+                      : 'border-zinc-200 dark:border-zinc-800 focus:border-cyan-500/80 focus:ring-1 focus:ring-cyan-500/40'
+                  }`}
                 />
               </div>
 

@@ -148,10 +148,10 @@ export const HeroSection: React.FC = () => {
         }}
       />
 
-      {/* Atmosphere 4: Soft Bottom Blend into Unified Canvas */}
+      {/* Atmosphere 4: Soft Bottom Blend into Unified Deep Navy-Charcoal Canvas */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-b from-transparent to-zinc-50 dark:to-[#09090b] pointer-events-none"
+        className="absolute inset-x-0 bottom-0 z-10 h-32 bg-gradient-to-b from-transparent to-zinc-50 dark:to-[#0b111c] pointer-events-none"
       />
 
       {/* Parallax Foreground Wrapper */}

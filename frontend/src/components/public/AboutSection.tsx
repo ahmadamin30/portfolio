@@ -133,7 +133,7 @@ const TimelineMilestoneRow: React.FC<TimelineMilestoneRowProps> = ({
       {/* Scaled Circular Node Indicator (14px core inside 22px ring, centered on 2px track) */}
       <span
         aria-hidden="true"
-        className="absolute start-0 top-[0.32rem] sm:top-[0.42rem] flex items-center justify-center w-[22px] h-[22px] rounded-full bg-zinc-50 dark:bg-[#09090b] border border-zinc-300 dark:border-white/[0.16] z-10"
+        className="absolute start-0 top-[0.32rem] sm:top-[0.42rem] flex items-center justify-center w-[22px] h-[22px] rounded-full bg-zinc-50 dark:bg-[#0a0f18] border border-zinc-300 dark:border-white/[0.16] z-10"
       >
         {/* Subtle Ambient Halo on Active Focus */}
         <motion.span
@@ -331,35 +331,12 @@ export const AboutSection: React.FC = () => {
       id="about"
       dir={dir}
       aria-label={t('nav.about')}
-      className="relative z-10 w-full py-32 sm:py-44 lg:py-52 px-6 sm:px-12 lg:px-20 overflow-hidden bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-[#F5F5F7] transition-colors duration-300"
+      className="relative z-10 w-full py-32 sm:py-44 lg:py-52 px-6 sm:px-12 lg:px-20 overflow-hidden bg-transparent text-zinc-900 dark:text-[#F5F5F7] transition-colors duration-300"
     >
       {/* Seamless Top Edge Feather */}
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/[0.03] dark:from-black/45 to-transparent pointer-events-none"
-      />
-
-      {/* Whisper-Soft Ambient Atmosphere */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-0 pointer-events-none overflow-hidden"
-      >
-        <div
-          className="absolute inset-0 opacity-60 dark:opacity-100"
-          style={{
-            background:
-              'radial-gradient(ellipse 70% 55% at 50% 45%, rgba(148, 163, 184, 0.035), transparent 72%)',
-          }}
-        />
-      </div>
-
-      {/* Ultra-Subtle Editorial Film Grain */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 z-0 w-full h-full opacity-[0.06] dark:opacity-[0.09] mix-blend-overlay pointer-events-none"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='aboutNoiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23aboutNoiseFilter)'/%3E%3C/svg%3E")`,
-        }}
+        className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/[0.03] dark:from-[#090d14]/45 to-transparent pointer-events-none"
       />
 
       <div className="relative z-10 w-full max-w-6xl mx-auto">

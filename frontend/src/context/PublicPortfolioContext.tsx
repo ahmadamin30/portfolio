@@ -4,6 +4,11 @@ import { SiteSettings, SocialLink } from '@portfolio/shared';
 
 export type PortfolioLanguage = 'en' | 'ar' | 'tr';
 
+export interface ServiceInquiryPrefill {
+  serviceName: string;
+  timestamp: number;
+}
+
 export interface PublicPortfolioContextType {
   language: PortfolioLanguage;
   currentLanguage: PortfolioLanguage;
@@ -14,6 +19,8 @@ export interface PublicPortfolioContextType {
   loading: boolean;
   error: string | null;
   t: (key: string) => string;
+  selectedServiceInquiry: ServiceInquiryPrefill | null;
+  requestServiceInquiry: (serviceName: string) => void;
 }
 
 const UI_DICTIONARY: Record<PortfolioLanguage, Record<string, string>> = {
@@ -75,6 +82,47 @@ const UI_DICTIONARY: Record<PortfolioLanguage, Record<string, string>> = {
     'projects.item2.desc': 'Personal portfolio and custom content management system with a dedicated REST API, trilingual support (EN, AR with RTL, TR), and smooth interactive visuals.',
     'projects.item3.title': 'Car Rental Web App',
     'projects.item3.desc': 'A simple, clean car rental web application for browsing available vehicles, viewing details, and booking.',
+    'skills.heading': 'Skills & Tools',
+    'skills.subtitle': 'Core technologies I work with across frontend interfaces, backend services, and everyday engineering.',
+    'skills.hint': 'Select or hover a technology',
+    'skills.cat.frontend': 'Frontend & UI',
+    'skills.cat.backend': 'Backend & Data',
+    'skills.cat.engineering': 'Engineering & Tools',
+    'skills.item.react.note': 'Building modular, interactive web interfaces with reusable components, predictable state flows, and clean client-side routing.',
+    'skills.item.react.focus': 'Component Architecture · Hooks & State · Responsive UI',
+    'skills.item.typescript.note': 'Used across both frontend and backend codebases to define clear data contracts, catch edge cases early, and make refactoring safe.',
+    'skills.item.typescript.focus': 'Strict Typing · Shared Contracts · Maintainable Code',
+    'skills.item.tailwind.note': 'Structuring responsive layouts, consistent spacing systems, dark/light themes, and clean RTL/LTR styling directly in components.',
+    'skills.item.tailwind.focus': 'Design Systems · RTL/LTR Layouts · Responsive Styling',
+    'skills.item.nextjs.note': 'Building structured React web applications with file-based routing, server-rendered views, and clean production bundling.',
+    'skills.item.nextjs.focus': 'App Routing · SSR & Metadata · Production Builds',
+    'skills.item.nodejs.note': 'Running backend web servers, REST APIs, authentication flows, and server-side business logic in TypeScript and JavaScript.',
+    'skills.item.nodejs.focus': 'REST Services · Async Workflows · Server Logic',
+    'skills.item.express.note': 'Structuring RESTful API endpoints, middleware pipelines, request validation, and role-based access control for web applications.',
+    'skills.item.express.focus': 'API Routing · Middleware · Auth & Validation',
+    'skills.item.prisma.note': 'Defining readable relational schemas, managing database migrations cleanly, and writing type-safe queries in backend services.',
+    'skills.item.prisma.focus': 'Schema Modeling · Migrations · Type-Safe Queries',
+    'skills.item.sql.note': 'Modeling normalized tables, relationships, indexes, and practical queries across MySQL and PostgreSQL for everyday application data.',
+    'skills.item.sql.focus': 'MySQL & PostgreSQL · Relational Design · Indexing',
+    'skills.item.java.note': 'Object-oriented programming, data structures, and core software engineering coursework—reinforcing strong typing and clean design habits.',
+    'skills.item.java.focus': 'OOP Design · Data Structures · Core CS Foundations',
+    'skills.item.git.note': 'Day-to-day version control, feature branching, pull requests, and collaborating cleanly across individual and team repositories.',
+    'skills.item.git.focus': 'Branching Workflows · Code Reviews · Collaboration',
+    'skills.item.docker.note': 'Packaging local development environments and backend services into reproducible containers so apps run consistently across machines.',
+    'skills.item.docker.focus': 'Containerized Services · Local Dev Parity · Deployment',
+    'skills.item.linux.note': 'Working comfortably in the terminal for server setup, process management, environment configuration, and day-to-day debugging.',
+    'skills.item.linux.focus': 'CLI Tooling · Server Setup · Diagnostics',
+    'services.heading': 'What I Build & Deliver',
+    'services.subtitle': 'Focused engineering across web interfaces, mobile apps, backend APIs, and multilingual products—built cleanly for real-world use.',
+    'services.cta': 'Start a Project',
+    'services.c1.title': 'Full-Stack Web Applications',
+    'services.c1.desc': 'Responsive web apps and dashboards built with React, TypeScript, and clean REST APIs, focused on maintainability and smooth UX.',
+    'services.c2.title': 'Mobile App Development (iOS & Android)',
+    'services.c2.desc': 'Cross-platform mobile applications for iOS and Android built with clean interfaces, smooth navigation, and reliable API integration.',
+    'services.c3.title': 'Backend, Databases & Custom CMS',
+    'services.c3.desc': 'Backend services, relational data modeling with Prisma and SQL, and custom admin tools tailored to real project needs.',
+    'services.c4.title': 'UI Craft & Multilingual Support',
+    'services.c4.desc': 'Calm, editorial interfaces with Tailwind CSS and subtle motion, supporting multiple languages including proper RTL layout for Arabic.',
   },
   ar: {
     'nav.about': 'نبذة',
@@ -134,6 +182,47 @@ const UI_DICTIONARY: Record<PortfolioLanguage, Record<string, string>> = {
     'projects.item2.desc': 'معرض أعمالي الشخصي ونظام إدارة محتوى مخصص بواجهة REST API مستقلة، ودعم ثلاثي اللغات (EN وAR مع RTL وTR)، وتجربة بصرية تفاعلية سلسة.',
     'projects.item3.title': 'تطبيق ويب لتأجير السيارات',
     'projects.item3.desc': 'تطبيق ويب بسيط ونظيف لتأجير السيارات يتيح تصفح المركبات المتاحة، وعرض التفاصيل، وإتمام الحجز.',
+    'skills.heading': 'المهارات والأدوات',
+    'skills.subtitle': 'التقنيات الأساسية التي أعمل بها في تطوير الواجهات الأمامية والأنظمة الخلفية وسير العمل الهندسي اليومي.',
+    'skills.hint': 'اختر أو مرّر على أي تقنية',
+    'skills.cat.frontend': 'الواجهات الأمامية وتجربة المستخدم',
+    'skills.cat.backend': 'الأنظمة الخلفية والبيانات',
+    'skills.cat.engineering': 'الهندسة وأدوات العمل',
+    'skills.item.react.note': 'بناء واجهات ويب تفاعلية ومنظمة عبر مكونات قابلة لإعادة الاستخدام، وإدارة حالة واضحة، وتنقل سلس بين الصفحات.',
+    'skills.item.react.focus': 'هيكلة المكونات · إدارة الحالة · واجهات متجاوبة',
+    'skills.item.typescript.note': 'أستخدمها في الواجهة الأمامية والخلفية لتحديد عقود بيانات واضحة، واكتشاف الأخطاء مبكراً، وتسهيل تعديل الكود بأمان.',
+    'skills.item.typescript.focus': 'تنميط صارم · عقود بيانات مشتركة · كود قابل للصيانة',
+    'skills.item.tailwind.note': 'تصميم تخطيطات متجاوبة، ونظام مسافات متناسق، ودعم الوضعين الداكن والفاتح واتجاهي RTL و LTR بمرونة عالية.',
+    'skills.item.tailwind.focus': 'أنظمة تصميم · دعم RTL/LTR · تنسيق متجاوب',
+    'skills.item.nextjs.note': 'تطوير تطبيقات React منظمة مع توجيه مبني على الملفات، وتصيير من جانب الخادم، وبناء إنتاجي نظيف وسريع.',
+    'skills.item.nextjs.focus': 'توجيه الصفحات · التصيير الخادمي · بناء إنتاجي',
+    'skills.item.nodejs.note': 'تشغيل خوادم الويب الخلفية وواجهات REST API ومنطق المصادقة وعمليات النظام الأساسية باستخدام TypeScript و JavaScript.',
+    'skills.item.nodejs.focus': 'خدمات REST · عمليات غير متزامنة · منطق الخادم',
+    'skills.item.express.note': 'تنظيم نقاط نهاية REST API وسلاسل الـ Middleware والتحقق من صحة الطلبات وإدارة صلاحيات المستخدمين في تطبيقات الويب.',
+    'skills.item.express.focus': 'توجيه الواجهات · Middleware · المصادقة والتحقق',
+    'skills.item.prisma.note': 'تعريف مخططات قواعد بيانات علائقية واضحة، وإدارة عمليات الترحيل (Migrations) بنظام، وكتابة استعلامات آمنة النوع.',
+    'skills.item.prisma.focus': 'نمذجة المخططات · ترحيل البيانات · استعلامات آمنة',
+    'skills.item.sql.note': 'نمذجة الجداول العلائقية والعلاقات والفهارس وكتابة استعلامات عملية في MySQL و PostgreSQL لبيانات التطبيقات اليومية.',
+    'skills.item.sql.focus': 'MySQL و PostgreSQL · تصميم علائقي · الفهرسة',
+    'skills.item.java.note': 'البرمجة كائنية التوجه وهياكل البيانات ومشاريع هندسة الحاسوب الجامعية، مما يعزز الانضباط في التصميم البرمجي النظيف.',
+    'skills.item.java.focus': 'برمجة كائنية · هياكل البيانات · أسس علوم الحاسوب',
+    'skills.item.git.note': 'إدارة الإصدارات اليومية، والعمل بالفروع (Branching)، ومراجعات Pull Requests، والتعاون المنظم في المشاريع الفردية والجماعية.',
+    'skills.item.git.focus': 'إدارة الفروع · مراجعة الكود · العمل الجماعي',
+    'skills.item.docker.note': 'تغليف بيئات التطوير المحلية والخدمات الخلفية في حاويات قابلة للتكرار لضمان عمل التطبيقات بنفس الكفاءة على أي جهاز.',
+    'skills.item.docker.focus': 'حاويات الخدمات · توحيد بيئة التطوير · النشر',
+    'skills.item.linux.note': 'العمل بسلاسة عبر سطر الأوامر لإعداد الخوادم وإدارة العمليات وضبط متغيرات البيئة وتشخيص المشكلات اليومية.',
+    'skills.item.linux.focus': 'أدوات الطرفية · إعداد الخوادم · التشخيص',
+    'services.heading': 'ما أبنيه وأسلّمه',
+    'services.subtitle': 'هندسة عملية تركز على واجهات الويب وتطبيقات الجوال وواجهات البرمجة الخلفية والمنتجات متعددة اللغات، مبنية بوضوح للاستخدام الفعلي.',
+    'services.cta': 'ابدأ مشروعك',
+    'services.c1.title': 'تطبيقات الويب المتكاملة',
+    'services.c1.desc': 'تطبيقات ويب ولوحات تحكم متجاوبة مبنية بـ React و TypeScript وواجهات REST API نظيفة، مع تركيز على سهولة الصيانة وسلاسة التجربة.',
+    'services.c2.title': 'تطوير تطبيقات الجوال (iOS و Android)',
+    'services.c2.desc': 'تطبيقات جوال متعددة المنصات لأنظمة iOS و Android بواجهات نظيفة، وتنقل سلس، وتكامل موثوق مع واجهات البرمجة.',
+    'services.c3.title': 'الأنظمة الخلفية، قواعد البيانات و CMS مخصص',
+    'services.c3.desc': 'خدمات خلفية، ونمذجة قواعد بيانات علائقية باستخدام Prisma و SQL، ولوحات إدارة مخصصة مصممة وفق احتياج المشروع الفعلي.',
+    'services.c4.title': 'إتقان الواجهات ودعم تعدد اللغات',
+    'services.c4.desc': 'واجهات هادئة بأسلوب تحريري باستخدام Tailwind CSS وحركة دقيقة، مع دعم لغات متعددة وتخطيط RTL صحيح للغة العربية.',
   },
   tr: {
     'nav.about': 'Hakkımda',
@@ -193,6 +282,47 @@ const UI_DICTIONARY: Record<PortfolioLanguage, Record<string, string>> = {
     'projects.item2.desc': 'Özel bir REST API, üç dilli destek (EN, RTL destekli AR, TR) ve akıcı etkileşimli görsellerle geliştirilmiş kişisel portfolyo ve özel içerik yönetim sistemi.',
     'projects.item3.title': 'Araç Kiralama Web Uygulaması',
     'projects.item3.desc': 'Müsait araçları inceleme, detayları görüntüleme ve rezervasyon yapma için sade ve temiz bir araç kiralama web uygulaması.',
+    'skills.heading': 'Yetenekler ve Araçlar',
+    'skills.subtitle': 'Ön yüz arayüzleri, arka uç servisleri ve günlük mühendislik akışlarında aktif olarak kullandığım temel teknolojiler.',
+    'skills.hint': 'Bir teknolojiyi seçin veya üzerine gelin',
+    'skills.cat.frontend': 'Ön Yüz & Arayüz',
+    'skills.cat.backend': 'Arka Uç & Veri',
+    'skills.cat.engineering': 'Mühendislik & Araçlar',
+    'skills.item.react.note': 'Yeniden kullanılabilir bileşenler, öngörülebilir durum yönetimi ve temiz istemci yönlendirmesiyle etkileşimli web arayüzleri geliştirme.',
+    'skills.item.react.focus': 'Bileşen Mimarisi · Hooks & State · Duyarlı Arayüz',
+    'skills.item.typescript.note': 'Net veri sözleşmeleri tanımlamak, hataları erken yakalamak ve güvenli kod düzenlemeleri yapmak için hem ön yüzde hem arka uçta kullanıyorum.',
+    'skills.item.typescript.focus': 'Katı Tip Güvenliği · Ortak Sözleşmeler · Sürdürülebilir Kod',
+    'skills.item.tailwind.note': 'Duyarlı yerleşimler, tutarlı boşluk sistemleri, açık/koyu tema ve RTL/LTR desteğini doğrudan bileşenler içinde kurgulama.',
+    'skills.item.tailwind.focus': 'Tasarım Sistemleri · RTL/LTR Düzeni · Duyarlı Stil',
+    'skills.item.nextjs.note': 'Dosya tabanlı yönlendirme, sunucu taraflı işleme ve temiz üretim paketlemesiyle düzenli React web uygulamaları geliştirme.',
+    'skills.item.nextjs.focus': 'Sayfa Yönlendirme · SSR & Metadata · Üretim Derlemeleri',
+    'skills.item.nodejs.note': "TypeScript ve JavaScript ile arka uç sunucuları, REST API'leri, kimlik doğrulama akışları ve sunucu taraflı iş mantığı geliştirme.",
+    'skills.item.nodejs.focus': 'REST Servisleri · Asenkron Akışlar · Sunucu Mantığı',
+    'skills.item.express.note': 'Web uygulamaları için RESTful API uç noktaları, ara yazılım (middleware) akışları, istek doğrulama ve rol tabanlı erişim kontrolü kurma.',
+    'skills.item.express.focus': 'API Yönlendirme · Middleware · Yetkilendirme & Doğrulama',
+    'skills.item.prisma.note': 'Okunabilir ilişkisel şemalar tanımlama, veritabanı geçişlerini düzenli yönetme ve arka uç servislerinde tip güvenli sorgular yazma.',
+    'skills.item.prisma.focus': 'Şema Modelleme · Geçiş Yönetimi · Tip Güvenli Sorgular',
+    'skills.item.sql.note': 'Günlük uygulama verileri için MySQL ve PostgreSQL üzerinde normalize tablolar, ilişkiler, indeksler ve pratik sorgular modelleme.',
+    'skills.item.sql.focus': 'MySQL & PostgreSQL · İlişkisel Tasarım · İndeksleme',
+    'skills.item.java.note': 'Nesne yönelimli programlama, veri yapıları ve bilgisayar mühendisliği projelerinde temiz tasarım ve güçlü tip disiplini geliştirme.',
+    'skills.item.java.focus': 'OOP Tasarımı · Veri Yapıları · Bilgisayar Mühendisliği Temelleri',
+    'skills.item.git.note': 'Günlük sürüm kontrolü, dal (branch) yönetimi, pull request süreçleri ve bireysel ya da ekip repolarında düzenli iş birliği.',
+    'skills.item.git.focus': 'Branch Akışları · Kod İnceleme · Ekip İş Birliği',
+    'skills.item.docker.note': 'Yerel geliştirme ortamlarını ve arka uç servislerini tekrarlanabilir konteynerlere alarak farklı makinelerde tutarlı çalışmasını sağlama.',
+    'skills.item.docker.focus': 'Konteyner Servisleri · Ortam Tutarlılığı · Dağıtım',
+    'skills.item.linux.note': 'Sunucu kurulumu, süreç yönetimi, ortam yapılandırması ve günlük hata ayıklama işlerinde terminal üzerinden rahatça çalışma.',
+    'skills.item.linux.focus': 'Terminal Araçları · Sunucu Kurulumu · Hata Ayıklama',
+    'services.heading': 'Neler İnşa Ediyorum',
+    'services.subtitle': "Gerçek kullanım için temiz şekilde kurgulanan web arayüzleri, mobil uygulamalar, arka uç API'leri ve çok dilli ürünlere odaklanan mühendislik.",
+    'services.cta': 'Proje Başlat',
+    'services.c1.title': 'Full-Stack Web Uygulamaları',
+    'services.c1.desc': "React, TypeScript ve temiz REST API'leri ile geliştirilen, sürdürülebilirliğe ve akıcı kullanıcı deneyimine odaklı duyarlı web uygulamaları ve paneller.",
+    'services.c2.title': 'Mobil Uygulama Geliştirme (iOS & Android)',
+    'services.c2.desc': 'Temiz arayüzler, akıcı gezinme ve güvenilir API entegrasyonuyla iOS ve Android için geliştirilen çapraz platform mobil uygulamalar.',
+    'services.c3.title': 'Backend, Veritabanları ve Özel CMS',
+    'services.c3.desc': 'Arka uç servisleri, Prisma ve SQL ile ilişkisel veri modelleme ve gerçek proje ihtiyaçlarına göre tasarlanmış özel yönetim araçları.',
+    'services.c4.title': 'Arayüz Özeni ve Çok Dilli Destek',
+    'services.c4.desc': 'Tailwind CSS ve ölçülü hareketlerle sakin, editoryal arayüzler; Arapça için doğru RTL düzeni dahil çok dilli yapı desteği.',
   },
 };
 
@@ -215,6 +345,12 @@ export const PublicPortfolioProvider: React.FC<{ children: ReactNode }> = ({ chi
   const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedServiceInquiry, setSelectedServiceInquiry] =
+    useState<ServiceInquiryPrefill | null>(null);
+
+  const requestServiceInquiry = React.useCallback((serviceName: string) => {
+    setSelectedServiceInquiry({ serviceName, timestamp: Date.now() });
+  }, []);
 
   const dir: 'ltr' | 'rtl' = language === 'ar' ? 'rtl' : 'ltr';
 
@@ -286,8 +422,10 @@ export const PublicPortfolioProvider: React.FC<{ children: ReactNode }> = ({ chi
       loading,
       error,
       t,
+      selectedServiceInquiry,
+      requestServiceInquiry,
     }),
-    [language, dir, settings, socialLinks, loading, error, t]
+    [language, dir, settings, socialLinks, loading, error, t, selectedServiceInquiry, requestServiceInquiry]
   );
 
   return (
