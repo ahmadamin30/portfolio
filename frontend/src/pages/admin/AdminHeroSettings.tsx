@@ -574,7 +574,7 @@ export const AdminHeroSettings: React.FC = () => {
                       handleInputChange('contactEmail', e.target.value);
                       handleInputChange('emailContact', e.target.value);
                     }}
-                    placeholder="developer@example.com"
+                    placeholder="ahmadalamin615@gmail.com"
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
                   />
                 </div>

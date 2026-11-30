@@ -1,4 +1,4 @@
-﻿import React, { ReactNode } from 'react';
+import React, { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 
 export interface ScrollRevealSectionProps {
@@ -27,23 +27,23 @@ export const ScrollRevealSection: React.FC<ScrollRevealSectionProps> = ({
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{
-              duration: 1.1,
-              delay: delay + 0.1,
-              ease: [0.25, 0.1, 0.25, 1.0],
+              duration: 1.0,
+              delay: delay + 0.08,
+              ease: [0.16, 1, 0.3, 1],
             }}
             className="w-full h-[6px] bg-gradient-to-r from-transparent via-sky-500/25 to-transparent blur-[4px]"
           />
-          {/* Crisp Laser Core Line */}
+          {/* Crisp Center Highlight Line */}
           <motion.div
             initial={{ scaleX: 0, opacity: 0 }}
             whileInView={{ scaleX: 1, opacity: 1 }}
             viewport={{ once: true, margin: '-60px' }}
             transition={{
-              duration: 1.0,
+              duration: 0.9,
               delay: delay,
-              ease: [0.25, 0.1, 0.25, 1.0],
+              ease: [0.16, 1, 0.3, 1],
             }}
-            className="absolute w-full h-[1px] bg-gradient-to-r from-transparent via-sky-400/80 via-slate-200 to-transparent shadow-[0_0_10px_rgba(56,189,248,0.7)]"
+            className="absolute w-full h-[1px] bg-gradient-to-r from-transparent via-sky-400/80 to-transparent shadow-[0_0_10px_rgba(56,189,248,0.6)]"
           />
         </div>
       )}

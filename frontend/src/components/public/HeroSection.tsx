@@ -1,7 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, useScroll, useTransform, type Variants } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion, type Variants } from 'framer-motion';
 import { usePublicPortfolio, type PortfolioLanguage } from '../../context/PublicPortfolioContext';
 import { FogBackground } from '@/components/ui/fog-background';
+import LiquidText from '@/components/ui/liquid-text';
+import { useBjorkTone } from '@/components/ui/liquid-text-utils/liquid-text-core-tone';
 
 interface HeroCopy {
   name: string;
@@ -17,19 +19,19 @@ const containerVariants: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.18,
-      delayChildren: 0.12,
+      staggerChildren: 0.14,
+      delayChildren: 0.08,
     },
   },
 };
 
 const fadeVariants: Variants = {
-  hidden: { opacity: 0, y: 8 },
+  hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 1,
+      duration: 0.9,
       ease: EASE_EDITORIAL,
     },
   },
@@ -37,6 +39,8 @@ const fadeVariants: Variants = {
 
 export const HeroSection: React.FC = () => {
   const { language, dir, settings } = usePublicPortfolio();
+  const prefersReducedMotion = useReducedMotion();
+  const activeTone = useBjorkTone();
   const [currentTime, setCurrentTime] = useState<string>('');
 
   // Parallax depth transforms as AboutSection slides up to cover the sticky Hero
@@ -45,7 +49,7 @@ export const HeroSection: React.FC = () => {
   const heroScale = useTransform(scrollY, [0, 700], [1, 0.95]);
   const heroY = useTransform(scrollY, [0, 700], [0, -32]);
 
-  // Live real-time clock (e.g. "10:00 PM")
+  // Live real-time Istanbul clock
   useEffect(() => {
     const updateTime = (): void => {
       const now = new Date();
@@ -66,7 +70,7 @@ export const HeroSection: React.FC = () => {
 
   const copy = useMemo<HeroCopy>(() => {
     const getLocalized = (
-      prefix: 'displayName' | 'location' | 'bio',
+      prefix: 'displayName' | 'location',
       lang: PortfolioLanguage
     ): string => {
       if (!settings) return '';
@@ -82,20 +86,20 @@ export const HeroSection: React.FC = () => {
     if (language === 'ar') {
       return {
         name: customName || 'أحمد الأمين',
-        role: 'SOFTWARE ENGINEER | ADVAX',
+        role: 'مهندس برمجيات | ADVAX',
         statement:
-          'شغوف بهندسة النظم السحابية القابلة للتوسع، وتحويل المنطق البرمجي المعقد إلى برمجيات فائقة الدقة والأداء وتجارب رقمية ذات أثر عالمي.',
+          'أبني تطبيقات ويب متكاملة وأنظمة خلفية موثوقة بمعمارية نظيفة وتجربة استخدام هادئة ومدروسة.',
         location: customLocation || 'إسطنبول، تركيا',
       };
     }
 
     if (language === 'tr') {
       return {
-        name: customName || 'AHMAD ALAMIN',
-        role: 'SOFTWARE ENGINEER | ADVAX',
+        name: customName ? customName.toUpperCase() : 'AHMAD ALAMIN',
+        role: 'YAZILIM MÜHENDİSİ | ADVAX',
         statement:
-          'ÖLÇEKLENEBİLİR SİSTEMLER VE ZARİF KOD MİMARİSİ TUTKUSUYLA, KARMAŞIK MANTIĞI YÜKSEK HASSASİYETLİ DİJİTAL DENEYİMLERE DÖNÜŞTÜRÜYOR.',
-        location: customLocation || 'İSTANBUL, TR',
+          'Temiz mimari, pratik mühendislik ve sakin arayüzlerle güvenilir full-stack web uygulamaları ve arka uç sistemleri geliştiriyorum.',
+        location: customLocation ? customLocation.toUpperCase() : 'İSTANBUL, TR',
       };
     }
 
@@ -103,7 +107,7 @@ export const HeroSection: React.FC = () => {
       name: customName ? customName.toUpperCase() : 'AHMAD ALAMIN',
       role: 'SOFTWARE ENGINEER | ADVAX',
       statement:
-        'PASSIONATE ABOUT SCALABLE SYSTEMS ARCHITECTURE, HIGH-CONCURRENCY RUNTIMES, AND TRANSFORMING COMPLEX LOGIC INTO MINIMALIST, HIGH-IMPACT DIGITAL EXPERIENCES.',
+        'Building reliable full-stack web applications and backend systems with clean architecture and calm, intentional interfaces.',
       location: customLocation ? customLocation.toUpperCase() : 'ISTANBUL, TR',
     };
   }, [language, settings]);
@@ -115,7 +119,7 @@ export const HeroSection: React.FC = () => {
       id="hero"
       dir={dir}
       aria-label="Hero Introduction"
-      className="sticky top-0 z-0 flex flex-col items-center justify-between w-full h-screen overflow-hidden bg-zinc-50 dark:bg-[#09090b] px-6 sm:px-12 lg:px-20 py-16 sm:py-24 text-zinc-900 dark:text-zinc-100 select-none transition-colors duration-300"
+      className="sticky top-0 z-0 flex flex-col justify-between w-full h-screen overflow-hidden bg-zinc-50 dark:bg-[#090d14] px-6 sm:px-12 lg:px-20 pt-20 pb-10 sm:pt-24 sm:pb-12 text-zinc-900 dark:text-[#F5F5F7] select-none transition-colors duration-300"
     >
       {/* Atmosphere 1: Soft Ambient Fog Canvas */}
       <div
@@ -156,69 +160,87 @@ export const HeroSection: React.FC = () => {
 
       {/* Parallax Foreground Wrapper */}
       <motion.div
-        style={{ opacity: heroOpacity, scale: heroScale, y: heroY }}
-        className="relative z-20 flex flex-col items-center justify-between flex-1 w-full"
+        style={
+          prefersReducedMotion
+            ? undefined
+            : { opacity: heroOpacity, scale: heroScale, y: heroY }
+        }
+        className="relative z-20 flex flex-col justify-between flex-1 w-full max-w-6xl mx-auto"
       >
-        {/* Top Spacer for true vertical centering */}
-        <div className="w-full h-4 sm:h-8" aria-hidden="true" />
+        {/* Top Breathing Space for Ceiling Header */}
+        <div className="w-full h-2 sm:h-4" aria-hidden="true" />
 
-        {/* CENTERPIECE: Editorial Horizontal Single Line [NAME — LINE — ROLE] */}
+        {/* CENTERPIECE: Prominent Interactive LiquidText "ADVAX" + Identity Line Below */}
         <motion.div
           variants={containerVariants}
-          initial="hidden"
+          initial={prefersReducedMotion ? false : 'hidden'}
           animate="visible"
-          className="flex flex-col md:flex-row items-center justify-center gap-4 sm:gap-6 md:gap-8 my-auto w-full max-w-5xl px-4 text-center"
+          className="my-auto w-full flex flex-col items-center"
         >
-          {/* Name */}
-          <motion.span
+          {/* Viscous Liquid Wordmark */}
+          <motion.div
             variants={fadeVariants}
-            className="text-xs sm:text-[13px] md:text-sm font-mono uppercase tracking-[0.28em] sm:tracking-[0.32em] text-zinc-900 dark:text-zinc-100 whitespace-nowrap font-medium"
+            dir="ltr"
+            className="w-full max-w-4xl lg:max-w-5xl mx-auto"
           >
-            {copy.name}
-          </motion.span>
+            <LiquidText
+              text="ADVAX"
+              tone={activeTone}
+              color={activeTone === 'dark' ? '#dce6f2' : '#18181b'}
+              highlight={activeTone === 'dark' ? '#bae6fd' : '#ffffff'}
+              accentColor={activeTone === 'dark' ? '#38bdf8' : '#0284c7'}
+              fontSize={260}
+              fontWeight={700}
+              viscosity={0.55}
+              trailLength={8}
+              autoplay={true}
+              ariaLabel="ADVAX"
+              className="w-full"
+            />
+          </motion.div>
 
-          {/* Thin Minimal Center Divider Line */}
-          <motion.span
+          {/* Identity & Role Line Directly Beneath ADVAX */}
+          <motion.p
             variants={fadeVariants}
-            aria-hidden="true"
-            className="hidden md:block h-[1px] w-24 bg-zinc-900/30 dark:bg-white/20 shrink-0"
-          />
-
-          {/* Small Horizontal Pip for Mobile */}
-          <motion.span
-            variants={fadeVariants}
-            aria-hidden="true"
-            className="block md:hidden h-[1px] w-12 bg-zinc-900/30 dark:bg-white/20"
-          />
-
-          {/* Role & Brand */}
-          <motion.span
-            variants={fadeVariants}
-            className="text-xs sm:text-[13px] md:text-sm font-mono uppercase tracking-[0.24em] sm:tracking-[0.28em] text-zinc-600 dark:text-zinc-400 whitespace-nowrap"
+            className="mt-1 sm:mt-2 px-4 text-center font-mono text-xs sm:text-sm md:text-[15px] tracking-[0.2em] sm:tracking-[0.26em] rtl:tracking-normal text-zinc-600 dark:text-[#A1A1AA] leading-relaxed"
           >
-            {copy.role}
-          </motion.span>
+            <span className="font-medium text-zinc-900 dark:text-[#F5F5F7]">
+              {copy.name}
+            </span>
+            <span
+              aria-hidden="true"
+              className="mx-2.5 sm:mx-3.5 text-zinc-400 dark:text-sky-400/50"
+            >
+              —
+            </span>
+            <span>{copy.role}</span>
+          </motion.p>
         </motion.div>
 
-        {/* BOTTOM FOOTER: Hyper-Minimal Paragraph + Live Clock & Location */}
+        {/* BOTTOM EDITORIAL BAR: Asymmetrical Split (Readable Statement on Start, Location & Live Clock on End) */}
         <motion.div
           variants={fadeVariants}
-          initial="hidden"
+          initial={prefersReducedMotion ? false : 'hidden'}
           animate="visible"
-          className="flex flex-col items-center text-center max-w-xl mx-auto space-y-4 px-4 pt-10"
+          className="w-full pt-6 border-t border-zinc-200/75 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-4 sm:gap-8 text-start"
         >
-          {/* Multi-line statement */}
-          <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.20em] sm:tracking-[0.22em] leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-lg">
+          {/* Readable Supporting Statement (Start-Aligned) */}
+          <p className="max-w-lg font-sans text-sm sm:text-base leading-relaxed rtl:leading-[1.8] text-zinc-600 dark:text-[#A1A1AA]">
             {copy.statement}
           </p>
 
-          {/* Copyright, Location & Live Time */}
-          <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-mono uppercase tracking-[0.24em] text-zinc-500 dark:text-zinc-500">
+          {/* Copyright, Location & Live Clock (End-Aligned on Desktop) */}
+          <div className="flex flex-wrap items-center sm:justify-end gap-x-2.5 gap-y-1 font-mono text-xs sm:text-[13px] uppercase tracking-[0.14em] rtl:tracking-normal text-zinc-500 dark:text-zinc-400 shrink-0">
             <span>&copy;{year}</span>
-            <span className="opacity-40">•</span>
+            <span className="opacity-40">·</span>
             <span>{copy.location}</span>
-            <span className="opacity-40">•</span>
-            <span className="tabular-nums font-semibold text-zinc-900 dark:text-zinc-300">{currentTime || '10:00 PM'}</span>
+            <span className="opacity-40">·</span>
+            <span
+              dir="ltr"
+              className="tabular-nums font-medium text-zinc-900 dark:text-[#F5F5F7]"
+            >
+              {currentTime || '10:00 PM'}
+            </span>
           </div>
         </motion.div>
       </motion.div>

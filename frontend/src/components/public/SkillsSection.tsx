@@ -248,11 +248,26 @@ export const SkillsSection: React.FC = () => {
       className="relative w-full py-28 sm:py-36 lg:py-44 px-6 sm:px-12 lg:px-20 bg-transparent text-zinc-900 dark:text-[#F5F5F7] transition-colors duration-300"
     >
       <div className="w-full max-w-6xl mx-auto">
-        {/* Subtle Top Section Hairline */}
+        {/* Subtle Blue-Tinted Glowing Horizontal Section Divider */}
         <div
           aria-hidden="true"
-          className="w-full h-px bg-zinc-200/80 dark:bg-white/[0.06] mb-16 sm:mb-20"
-        />
+          className="relative w-full overflow-hidden pointer-events-none flex items-center justify-center mb-16 sm:mb-20"
+        >
+          <motion.div
+            initial={prefersReducedMotion ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 1.0, delay: 0.08, ease: EASE_EDITORIAL }}
+            className="w-full h-[6px] bg-gradient-to-r from-transparent via-sky-500/25 to-transparent blur-[4px]"
+          />
+          <motion.div
+            initial={prefersReducedMotion ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+            whileInView={{ scaleX: 1, opacity: 1 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.9, ease: EASE_EDITORIAL }}
+            className="absolute w-full h-[1px] bg-gradient-to-r from-transparent via-sky-400/80 to-transparent shadow-[0_0_10px_rgba(56,189,248,0.6)]"
+          />
+        </div>
 
         {/* Editorial Section Heading */}
         <motion.div

@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  RotateCcw,
-  ShieldCheck,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Mail } from 'lucide-react';
+import { FaLinkedin } from 'react-icons/fa';
+import { SiGithub, SiWhatsapp } from 'react-icons/si';
 import { PublicPortfolioProvider, usePublicPortfolio } from '../../context/PublicPortfolioContext';
+import { CONTACT_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from '../../config/contact';
 import AdvaxPreloader from '../../components/public/AdvaxPreloader';
 import Header from '../../components/public/Header';
 import TopCornerControls from '../../components/public/TopCornerControls';
@@ -20,7 +19,6 @@ import { ProjectShowcase } from '@/components/ui/project-showcase';
 
 const HomePageContent: React.FC = () => {
   const { t } = usePublicPortfolio();
-  const [preloaderKey, setPreloaderKey] = useState<number>(0);
   const [isRevealed, setIsRevealed] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('hasSeenAdvaxPreloader') === 'true';
@@ -28,16 +26,6 @@ const HomePageContent: React.FC = () => {
       return false;
     }
   });
-
-  const handleReplayIntro = () => {
-    try {
-      sessionStorage.removeItem('hasSeenAdvaxPreloader');
-    } catch {
-      // ignore
-    }
-    setIsRevealed(false);
-    setPreloaderKey((prev) => prev + 1);
-  };
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 selection:bg-zinc-200 dark:selection:bg-zinc-800 selection:text-zinc-900 dark:selection:text-white relative overflow-x-clip flex flex-col items-center transition-colors duration-300">
@@ -89,7 +77,6 @@ const HomePageContent: React.FC = () => {
 
       {/* Advax Laser Split-Shutter Intro Preloader */}
       <AdvaxPreloader
-        key={preloaderKey}
         onRevealStart={() => setIsRevealed(true)}
         onComplete={() => setIsRevealed(true)}
       />
@@ -184,26 +171,48 @@ const HomePageContent: React.FC = () => {
             {/* Section 06: Contact & Inquiries (Direct Channels & Message Form) */}
             <ContactSection />
 
-            {/* Minimal Footer */}
-            <footer className="py-10 px-4 text-center flex flex-wrap items-center justify-center gap-4 text-xs font-mono text-zinc-500 border-t border-zinc-200 dark:border-white/[0.06] mt-12">
-              <span>&copy; {new Date().getFullYear()} ADVAX. All rights reserved.</span>
-              <span className="text-zinc-300 dark:text-zinc-800">|</span>
-              <button
-                type="button"
-                onClick={handleReplayIntro}
-                className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Replay Intro</span>
-              </button>
-              <span className="text-zinc-300 dark:text-zinc-800">|</span>
-              <Link
-                to="/admin/login"
-                className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
-                <span>CMS Admin</span>
-              </Link>
+            {/* Minimal Editorial Footer */}
+            <footer className="py-10 px-6 sm:px-12 lg:px-20 border-t border-zinc-200 dark:border-white/[0.06] mt-12">
+              <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-zinc-500">
+                <span>&copy; {new Date().getFullYear()} ADVAX. All rights reserved.</span>
+
+                <div className="flex items-center gap-4">
+                  <a
+                    href={CONTACT_CONFIG.socials.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-[#F5F5F7] transition-colors"
+                  >
+                    <FaLinkedin className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={CONTACT_CONFIG.socials.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-[#F5F5F7] transition-colors"
+                  >
+                    <SiGithub className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={buildWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="WhatsApp"
+                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-[#F5F5F7] transition-colors"
+                  >
+                    <SiWhatsapp className="w-4 h-4" />
+                  </a>
+                  <a
+                    href={buildMailtoUrl()}
+                    aria-label="Email"
+                    className="text-zinc-500 hover:text-zinc-900 dark:hover:text-[#F5F5F7] transition-colors"
+                  >
+                    <Mail className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
             </footer>
           </div>
         </div>
