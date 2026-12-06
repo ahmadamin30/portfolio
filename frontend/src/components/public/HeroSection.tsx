@@ -70,7 +70,7 @@ export const HeroSection: React.FC = () => {
 
   const copy = useMemo<HeroCopy>(() => {
     const getLocalized = (
-      prefix: 'displayName' | 'location',
+      prefix: 'displayName' | 'jobTitle' | 'location' | 'bio',
       lang: PortfolioLanguage
     ): string => {
       if (!settings) return '';
@@ -81,13 +81,16 @@ export const HeroSection: React.FC = () => {
     };
 
     const customName = getLocalized('displayName', language);
+    const customRole = getLocalized('jobTitle', language);
     const customLocation = getLocalized('location', language);
+    const customBio = getLocalized('bio', language);
 
     if (language === 'ar') {
       return {
         name: customName || 'أحمد الأمين',
-        role: 'مهندس برمجيات | ADVAX',
+        role: customRole || 'مهندس برمجيات | ADVAX',
         statement:
+          customBio ||
           'أبني تطبيقات ويب متكاملة وأنظمة خلفية موثوقة بمعمارية نظيفة وتجربة استخدام هادئة ومدروسة.',
         location: customLocation || 'إسطنبول، تركيا',
       };
@@ -96,8 +99,9 @@ export const HeroSection: React.FC = () => {
     if (language === 'tr') {
       return {
         name: customName ? customName.toUpperCase() : 'AHMAD ALAMIN',
-        role: 'YAZILIM MÜHENDİSİ | ADVAX',
+        role: customRole ? customRole.toUpperCase() : 'YAZILIM MÜHENDİSİ | ADVAX',
         statement:
+          customBio ||
           'Temiz mimari, pratik mühendislik ve sakin arayüzlerle güvenilir full-stack web uygulamaları ve arka uç sistemleri geliştiriyorum.',
         location: customLocation ? customLocation.toUpperCase() : 'İSTANBUL, TR',
       };
@@ -105,8 +109,9 @@ export const HeroSection: React.FC = () => {
 
     return {
       name: customName ? customName.toUpperCase() : 'AHMAD ALAMIN',
-      role: 'SOFTWARE ENGINEER | ADVAX',
+      role: customRole ? customRole.toUpperCase() : 'SOFTWARE ENGINEER | ADVAX',
       statement:
+        customBio ||
         'Building reliable full-stack web applications and backend systems with clean architecture and calm, intentional interfaces.',
       location: customLocation ? customLocation.toUpperCase() : 'ISTANBUL, TR',
     };

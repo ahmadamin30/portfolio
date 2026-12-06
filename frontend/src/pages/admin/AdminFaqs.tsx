@@ -1,112 +1,91 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   HelpCircle,
   Plus,
   Pencil,
   Trash2,
+  ArrowUp,
+  ArrowDown,
   Save,
-  RotateCw,
   Loader2,
   CheckCircle2,
   AlertCircle,
   X,
-  Languages,
-  Search,
-  ChevronDown,
-  ChevronUp,
+  Check,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import api from '../../services/api';
 
 export interface FaqItem {
   id: number;
   category: string;
-  questionEn: string;
   questionAr: string;
+  questionEn: string;
   questionTr: string;
-  answerEn: string;
   answerAr: string;
+  answerEn: string;
   answerTr: string;
   isPublished: boolean;
   orderIndex: number;
-  createdAt?: string;
-  updatedAt?: string;
 }
 
-export interface FaqsSectionCopywriting {
-  badgeEn?: string;
-  badgeAr?: string;
-  badgeTr?: string;
-  titleEn?: string;
-  titleAr?: string;
-  titleTr?: string;
-  subtitleEn?: string;
-  subtitleAr?: string;
-  subtitleTr?: string;
+interface FaqCopywriting {
+  titleEn: string;
+  titleAr: string;
+  titleTr: string;
+  subtitleEn: string;
+  subtitleAr: string;
+  subtitleTr: string;
 }
-
-export const FAQ_CATEGORIES = [
-  'Services & Scope',
-  'Process & Timeline',
-  'Tech Stack',
-  'Working Together',
-];
 
 export const AdminFaqs: React.FC = () => {
   const [faqs, setFaqs] = useState<FaqItem[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
-  const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [displayLanguage, setDisplayLanguage] = useState<'en' | 'ar' | 'tr'>('en');
-  const [expandedFaqId, setExpandedFaqId] = useState<number | null>(null);
+  const [copyLang, setCopyLang] = useState<'en' | 'ar' | 'tr'>('en');
+  const [displayLang, setDisplayLang] = useState<'en' | 'ar' | 'tr'>('en');
+  const [savingCopy, setSavingCopy] = useState<boolean>(false);
 
-  // Copywriting State
-  const [copywriting, setCopywriting] = useState<FaqsSectionCopywriting>({
-    badgeEn: 'Frequently Asked Questions',
-    badgeAr: 'الأسئلة الشائعة',
-    badgeTr: 'Sıkça Sorulan Sorular',
-    titleEn: 'Everything You Need To Know Before Collaboration',
-    titleAr: 'كل ما تحتاج معرفته حول آليات التعاقد والتطوير الهندسي',
-    titleTr: 'İş Birliği Öncesinde Bilmeniz Gereken Her Şey',
-    subtitleEn: 'Clear answers on project estimation, architectural workflows, and ongoing technical support.',
-    subtitleAr: 'إجابات واضحة حول تقدير المشاريع، المنهجيات الهندسية، وخطط الدعم التقني المستمر.',
-    subtitleTr: 'Proje tahminleri, mühendislik süreçleri ve teknik destek hakkında net yanıtlar.',
+  const [copywriting, setCopywriting] = useState<FaqCopywriting>({
+    titleEn: 'Frequently Asked Questions',
+    titleAr: 'الأسئلة الشائعة',
+    titleTr: 'Sıkça Sorulan Sorular',
+    subtitleEn:
+      'Straightforward answers on how I work, build, and deliver projects from start to launch.',
+    subtitleAr:
+      'إجابات واضحة ومباشرة حول أسلوب عملي وبناء المشاريع وتسليمها من البداية حتى الإطلاق.',
+    subtitleTr:
+      'Çalışma şeklim, geliştirme sürecim ve projeleri baştan yayına nasıl teslim ettiğim hakkında net yanıtlar.',
   });
-  const [savingCopywriting, setSavingCopywriting] = useState<boolean>(false);
 
-  // Notification State
-  const [notification, setNotification] = useState<{
-    type: 'success' | 'error';
-    message: string;
-  } | null>(null);
-
-  // Modal State
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
-  const [editingFaqId, setEditingFaqId] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [modalTab, setModalTab] = useState<'en' | 'ar' | 'tr'>('en');
-  const [submittingModal, setSubmittingModal] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
-  // Form State
   const [formData, setFormData] = useState({
-    category: 'Services & Scope',
-    customCategory: '',
+    isPublished: true,
     questionEn: '',
     questionAr: '',
     questionTr: '',
     answerEn: '',
     answerAr: '',
     answerTr: '',
-    isPublished: true,
-    orderIndex: 1,
   });
 
-  const showNotification = (type: 'success' | 'error', message: string) => {
+  const [notification, setNotification] = useState<{
+    type: 'success' | 'error';
+    message: string;
+  } | null>(null);
+
+  const notify = (type: 'success' | 'error', message: string): void => {
     setNotification({ type, message });
-    setTimeout(() => {
+    window.setTimeout(() => {
       setNotification((curr) => (curr?.message === message ? null : curr));
     }, 4000);
   };
 
-  const fetchData = async () => {
+  const fetchData = async (): Promise<void> => {
     try {
       setLoading(true);
       const [faqsRes, settingsRes] = await Promise.all([
@@ -115,616 +94,419 @@ export const AdminFaqs: React.FC = () => {
       ]);
 
       if (Array.isArray(faqsRes.data?.data)) {
-        setFaqs(faqsRes.data.data.sort((a: FaqItem, b: FaqItem) => a.orderIndex - b.orderIndex));
+        const sorted = [...(faqsRes.data.data as FaqItem[])].sort(
+          (a, b) => a.orderIndex - b.orderIndex
+        );
+        setFaqs(sorted);
       }
 
-      const faqsCopywriting = settingsRes.data?.data?.sectionCopywriting?.faqs;
-      if (faqsCopywriting && typeof faqsCopywriting === 'object') {
+      const copy = settingsRes.data?.data?.sectionCopywriting?.faqs;
+      if (copy && typeof copy === 'object') {
         setCopywriting((prev) => ({
-          ...prev,
-          ...faqsCopywriting,
+          titleEn: copy.titleEn || prev.titleEn,
+          titleAr: copy.titleAr || prev.titleAr,
+          titleTr: copy.titleTr || prev.titleTr,
+          subtitleEn: copy.subtitleEn || prev.subtitleEn,
+          subtitleAr: copy.subtitleAr || prev.subtitleAr,
+          subtitleTr: copy.subtitleTr || prev.subtitleTr,
         }));
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to fetch FAQs';
-      showNotification('error', msg);
+      notify('error', err instanceof Error ? err.message : 'Failed to load FAQs.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchData();
+    void fetchData();
   }, []);
 
-  const handleSaveCopywriting = async () => {
+  const handleSaveCopywriting = async (): Promise<void> => {
     try {
-      setSavingCopywriting(true);
+      setSavingCopy(true);
       await api.patch('/settings/copywriting', {
         section: 'faqs',
         data: copywriting,
       });
-      showNotification('success', 'FAQ section copywriting saved successfully');
+      notify('success', 'FAQ section copy saved.');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to save copywriting';
-      showNotification('error', msg);
+      notify('error', err instanceof Error ? err.message : 'Failed to save copy.');
     } finally {
-      setSavingCopywriting(false);
+      setSavingCopy(false);
     }
   };
 
-  const handleOpenCreateModal = () => {
-    setEditingFaqId(null);
+  const openCreateModal = (): void => {
+    setEditingId(null);
     setFormData({
-      category: 'Services & Scope',
-      customCategory: '',
+      isPublished: true,
       questionEn: '',
       questionAr: '',
       questionTr: '',
       answerEn: '',
       answerAr: '',
       answerTr: '',
-      isPublished: true,
-      orderIndex: faqs.length + 1,
     });
     setModalTab('en');
     setIsModalOpen(true);
   };
 
-  const handleOpenEditModal = (faq: FaqItem) => {
-    setEditingFaqId(faq.id);
-    const isStandard = FAQ_CATEGORIES.includes(faq.category);
+  const openEditModal = (faq: FaqItem): void => {
+    setEditingId(faq.id);
     setFormData({
-      category: isStandard ? faq.category : 'Custom',
-      customCategory: isStandard ? '' : faq.category,
+      isPublished: faq.isPublished,
       questionEn: faq.questionEn || '',
       questionAr: faq.questionAr || '',
       questionTr: faq.questionTr || '',
       answerEn: faq.answerEn || '',
       answerAr: faq.answerAr || '',
       answerTr: faq.answerTr || '',
-      isPublished: faq.isPublished ?? true,
-      orderIndex: faq.orderIndex,
     });
     setModalTab('en');
     setIsModalOpen(true);
   };
 
-  const handleDeleteFaq = async (id: number, question: string) => {
-    if (!window.confirm(`Are you sure you want to delete FAQ "${question}"?`)) {
-      return;
+  const handleTogglePublished = async (faq: FaqItem): Promise<void> => {
+    const nextPublished = !faq.isPublished;
+    setFaqs((prev) =>
+      prev.map((f) => (f.id === faq.id ? { ...f, isPublished: nextPublished } : f))
+    );
+    try {
+      await api.put(`/faqs/${faq.id}`, { isPublished: nextPublished });
+      notify('success', nextPublished ? 'FAQ published.' : 'FAQ moved to draft.');
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to update status.');
+      setFaqs((prev) =>
+        prev.map((f) => (f.id === faq.id ? { ...f, isPublished: !nextPublished } : f))
+      );
     }
+  };
 
+  const handleReorder = async (index: number, direction: 'up' | 'down'): Promise<void> => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= faqs.length) return;
+
+    const next = [...faqs];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIdx, 0, moved);
+
+    const indexed = next.map((f, idx) => ({ ...f, orderIndex: idx }));
+    setFaqs(indexed);
+
+    try {
+      await Promise.all([
+        api.put(`/faqs/${indexed[index].id}`, { orderIndex: index }),
+        api.put(`/faqs/${indexed[targetIdx].id}`, { orderIndex: targetIdx }),
+      ]);
+      notify('success', 'FAQ order saved.');
+    } catch (err: unknown) {
+      notify('error', err instanceof Error ? err.message : 'Failed to reorder FAQs.');
+      void fetchData();
+    }
+  };
+
+  const handleDelete = async (id: number): Promise<void> => {
+    if (!window.confirm('Delete this FAQ item permanently?')) return;
     try {
       await api.delete(`/faqs/${id}`);
       setFaqs((prev) => prev.filter((f) => f.id !== id));
-      showNotification('success', 'FAQ question deleted');
+      notify('success', 'FAQ deleted.');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to delete FAQ';
-      showNotification('error', msg);
+      notify('error', err instanceof Error ? err.message : 'Failed to delete FAQ.');
     }
   };
 
-  const handleTogglePublished = async (faq: FaqItem) => {
-    const nextPublished = !faq.isPublished;
-    try {
-      await api.put(`/faqs/${faq.id}`, { isPublished: nextPublished });
-      setFaqs((prev) =>
-        prev.map((f) => (f.id === faq.id ? { ...f, isPublished: nextPublished } : f))
-      );
-      showNotification('success', `Question is now ${nextPublished ? 'published' : 'draft'}`);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to toggle status';
-      showNotification('error', msg);
-    }
-  };
-
-  const handleSubmitModal = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault();
+    const fallbackQ =
+      formData.questionEn.trim() || formData.questionAr.trim() || formData.questionTr.trim();
+    const fallbackA =
+      formData.answerEn.trim() || formData.answerAr.trim() || formData.answerTr.trim();
 
-    if (!formData.questionEn.trim()) {
-      showNotification('error', 'Question in English is required');
+    if (!fallbackQ || !fallbackA) {
+      notify('error', 'Question and answer are required in at least one language.');
       return;
     }
-
-    if (!formData.answerEn.trim()) {
-      showNotification('error', 'Answer in English is required');
-      return;
-    }
-
-    const resolvedCategory =
-      formData.category === 'Custom'
-        ? formData.customCategory.trim() || 'General'
-        : formData.category;
 
     const payload = {
-      category: resolvedCategory,
-      questionEn: formData.questionEn.trim(),
-      questionAr: formData.questionAr.trim() || formData.questionEn.trim(),
-      questionTr: formData.questionTr.trim() || formData.questionEn.trim(),
-      answerEn: formData.answerEn.trim(),
-      answerAr: formData.answerAr.trim() || formData.answerEn.trim(),
-      answerTr: formData.answerTr.trim() || formData.answerEn.trim(),
+      category: 'General',
       isPublished: formData.isPublished,
-      orderIndex: Number(formData.orderIndex) || 1,
+      questionEn: formData.questionEn.trim() || fallbackQ,
+      questionAr: formData.questionAr.trim() || fallbackQ,
+      questionTr: formData.questionTr.trim() || fallbackQ,
+      answerEn: formData.answerEn.trim() || fallbackA,
+      answerAr: formData.answerAr.trim() || fallbackA,
+      answerTr: formData.answerTr.trim() || fallbackA,
+      ...(editingId ? {} : { orderIndex: faqs.length }),
     };
 
     try {
-      setSubmittingModal(true);
-      if (editingFaqId) {
-        const res = await api.put(`/faqs/${editingFaqId}`, payload);
-        const updated = res.data?.data;
-        setFaqs((prev) =>
-          prev.map((f) => (f.id === editingFaqId ? { ...f, ...updated } : f))
-        );
-        showNotification('success', 'FAQ updated successfully');
+      setSubmitting(true);
+      if (editingId) {
+        const res = await api.put(`/faqs/${editingId}`, payload);
+        const updated = res.data?.data as FaqItem | undefined;
+        if (updated) {
+          setFaqs((prev) => prev.map((f) => (f.id === editingId ? updated : f)));
+        }
+        notify('success', 'FAQ updated.');
       } else {
         const res = await api.post('/faqs', payload);
-        const created = res.data?.data;
+        const created = res.data?.data as FaqItem | undefined;
         if (created) {
           setFaqs((prev) => [...prev, created]);
-          showNotification('success', 'FAQ created successfully');
         }
+        notify('success', 'FAQ created.');
       }
       setIsModalOpen(false);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to save FAQ';
-      showNotification('error', msg);
+      notify('error', err instanceof Error ? err.message : 'Failed to save FAQ.');
     } finally {
-      setSubmittingModal(false);
+      setSubmitting(false);
     }
   };
 
-  const filteredFaqs = useMemo(() => {
-    return faqs.filter((faq) => {
-      const matchesCategory =
-        activeCategoryFilter === 'ALL' ||
-        faq.category.toLowerCase() === activeCategoryFilter.toLowerCase();
-      const matchesSearch =
-        faq.questionEn.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        faq.questionAr.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        faq.questionTr.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        faq.answerEn.toLowerCase().includes(searchQuery.toLowerCase());
-      return matchesCategory && matchesSearch;
-    });
-  }, [faqs, activeCategoryFilter, searchQuery]);
-
-  if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
-        <Loader2 className="w-8 h-8 text-blue-500 animate-spin" />
-        <p className="text-slate-400 text-sm font-medium">Loading Frequently Asked Questions...</p>
-      </div>
-    );
-  }
+  const copySuffix = copyLang === 'ar' ? 'Ar' : copyLang === 'tr' ? 'Tr' : 'En';
+  const modalSuffix = modalTab === 'ar' ? 'Ar' : modalTab === 'tr' ? 'Tr' : 'En';
+  const inputClass =
+    'w-full bg-[#09090b] border border-white/[0.1] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-sky-400/60 transition-colors';
 
   return (
-    <div className="space-y-8 pb-16 max-w-7xl mx-auto">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-900/60 p-6 rounded-2xl border border-slate-800/80 shadow-xl backdrop-blur-md">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
-              <HelpCircle className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl md:text-2xl font-bold text-white tracking-tight">
-              Frequently Asked Questions (الأسئلة الشائعة)
-            </h1>
+    <div className="space-y-6 pb-16">
+      {/* Section Heading & Subtitle */}
+      <div className="bg-[#111114] border border-white/[0.08] rounded-2xl p-6 space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/[0.06] pb-4">
+          <div>
+            <h2 className="text-base font-semibold text-white">FAQ Section Copy</h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Heading and intro text shown on the left column of the FAQ accordion.
+            </p>
           </div>
-          <p className="text-slate-400 text-xs sm:text-sm mt-1">
-            Manage inquiries, technical onboarding details, delivery timelines, and project scopes across 3 languages.
-          </p>
+
+          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1 bg-[#09090b] p-1 rounded-lg border border-white/[0.08]">
+              {(['en', 'ar', 'tr'] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setCopyLang(code)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                    copyLang === code
+                      ? 'bg-white text-[#09090b]'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  {code.toUpperCase()}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleSaveCopywriting()}
+              disabled={savingCopy}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090b] text-xs font-semibold disabled:opacity-50 cursor-pointer"
+            >
+              {savingCopy ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Save className="w-3.5 h-3.5" />
+              )}
+              <span>{savingCopy ? 'Saving...' : 'Save Copy'}</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={fetchData}
-            className="p-2.5 rounded-xl text-slate-300 bg-slate-800 hover:bg-slate-700 hover:text-white transition-all border border-slate-700/80"
-            title="Reload"
-          >
-            <RotateCw className="w-4 h-4 text-slate-400" />
-          </button>
-          <button
-            type="button"
-            onClick={handleOpenCreateModal}
-            className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-xs sm:text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 transition-all shadow-md shadow-emerald-500/20 active:scale-95"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Add Question</span>
-          </button>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4" dir={copyLang === 'ar' ? 'rtl' : 'ltr'}>
+          <div>
+            <label className="block text-xs text-zinc-400 mb-1.5">
+              Heading ({copyLang.toUpperCase()})
+            </label>
+            <input
+              type="text"
+              value={copywriting[`title${copySuffix}`]}
+              onChange={(e) =>
+                setCopywriting((prev) => ({ ...prev, [`title${copySuffix}`]: e.target.value }))
+              }
+              className={inputClass}
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-zinc-400 mb-1.5">
+              Subtitle ({copyLang.toUpperCase()})
+            </label>
+            <input
+              type="text"
+              value={copywriting[`subtitle${copySuffix}`]}
+              onChange={(e) =>
+                setCopywriting((prev) => ({
+                  ...prev,
+                  [`subtitle${copySuffix}`]: e.target.value,
+                }))
+              }
+              className={inputClass}
+            />
+          </div>
         </div>
       </div>
 
-      {/* Floating Notification */}
+      {/* Notification */}
       {notification && (
         <div
-          className={`flex items-center gap-3 p-4 rounded-xl border text-sm font-medium transition-all ${
+          className={`flex items-center gap-3 p-4 rounded-xl border text-sm ${
             notification.type === 'success'
-              ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-              : 'bg-rose-500/10 text-rose-300 border-rose-500/30'
+              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/25 text-rose-300'
           }`}
         >
           {notification.type === 'success' ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 flex-shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
           ) : (
-            <AlertCircle className="w-5 h-5 text-rose-400 flex-shrink-0" />
+            <AlertCircle className="w-4 h-4 shrink-0" />
           )}
           <span>{notification.message}</span>
         </div>
       )}
 
-      {/* Copywriting Card */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-          <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Languages className="w-4 h-4" />
+      {/* FAQs List */}
+      <div className="bg-[#111114] border border-white/[0.08] rounded-2xl overflow-hidden">
+        <div className="p-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-base font-semibold text-white">Questions</h2>
+            <span className="px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-400 font-mono text-xs">
+              {faqs.length}
             </span>
-            <div>
-              <h2 className="text-base font-bold text-white tracking-wide">
-                FAQ Section Headings & Subtitle (عناوين السكشن والشعارات)
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Customize badge, main headline, and subtitle shown above the accordion.
-              </p>
-            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSaveCopywriting}
-            disabled={savingCopywriting}
-            className="flex items-center gap-2 px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 transition-all shadow-md shadow-emerald-500/20 active:scale-95 flex-shrink-0"
-          >
-            {savingCopywriting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>Save Section Text</span>
-              </>
-            )}
-          </button>
-        </div>
-
-        {/* 3 Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* English */}
-          <div className="space-y-4 p-4 rounded-xl bg-slate-950/40 border border-slate-800/80">
-            <span className="text-xs font-bold text-blue-400 uppercase tracking-wider block pb-2 border-b border-slate-800">
-              English (EN)
-            </span>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block">Badge Text</label>
-              <input
-                type="text"
-                value={copywriting.badgeEn || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, badgeEn: e.target.value }))}
-                placeholder="e.g. Frequently Asked Questions"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block">Main Heading</label>
-              <input
-                type="text"
-                value={copywriting.titleEn || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, titleEn: e.target.value }))}
-                placeholder="e.g. Everything You Need To Know"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block">Subtitle</label>
-              <textarea
-                rows={2}
-                value={copywriting.subtitleEn || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, subtitleEn: e.target.value }))}
-                placeholder="Clear answers on estimations and workflows..."
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-          </div>
-
-          {/* Arabic */}
-          <div className="space-y-4 p-4 rounded-xl bg-slate-950/40 border border-slate-800/80">
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-wider block pb-2 border-b border-slate-800 text-right">
-              العربية (AR)
-            </span>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block text-right">شارة القسم (Badge)</label>
-              <input
-                type="text"
-                dir="rtl"
-                value={copywriting.badgeAr || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, badgeAr: e.target.value }))}
-                placeholder="مثال: الأسئلة الشائعة"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-right"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block text-right">العنوان الرئيسي</label>
-              <input
-                type="text"
-                dir="rtl"
-                value={copywriting.titleAr || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, titleAr: e.target.value }))}
-                placeholder="مثال: كل ما تحتاج معرفته حول التعاون البرمجي"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-right"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block text-right">الوصف الفرعي</label>
-              <textarea
-                rows={2}
-                dir="rtl"
-                value={copywriting.subtitleAr || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, subtitleAr: e.target.value }))}
-                placeholder="إجابات واضحة حول تقدير المشاريع، المنهجيات الهندسية..."
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-right"
-              />
-            </div>
-          </div>
-
-          {/* Turkish */}
-          <div className="space-y-4 p-4 rounded-xl bg-slate-950/40 border border-slate-800/80">
-            <span className="text-xs font-bold text-amber-400 uppercase tracking-wider block pb-2 border-b border-slate-800">
-              Türkçe (TR)
-            </span>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block">Rozet Metni</label>
-              <input
-                type="text"
-                value={copywriting.badgeTr || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, badgeTr: e.target.value }))}
-                placeholder="Örn: Sıkça Sorulan Sorular"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block">Ana Başlık</label>
-              <input
-                type="text"
-                value={copywriting.titleTr || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, titleTr: e.target.value }))}
-                placeholder="Örn: İş Birliği Öncesinde Bilmeniz Gerekenler"
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-            <div>
-              <label className="text-[11px] font-semibold text-slate-300 mb-1.5 block">Alt Açıklama</label>
-              <textarea
-                rows={2}
-                value={copywriting.subtitleTr || ''}
-                onChange={(e) => setCopywriting((p) => ({ ...p, subtitleTr: e.target.value }))}
-                placeholder="Proje tahminleri ve süreçler hakkında net yanıtlar..."
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* ============================================================== */}
-      {/* FAQS LIST & CATEGORY FILTERS                                   */}
-      {/* ============================================================== */}
-      <div className="bg-slate-900 border border-slate-800 rounded-2xl shadow-xl p-6 sm:p-8 space-y-6">
-        {/* Top Filter and Search Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveCategoryFilter('ALL')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                activeCategoryFilter === 'ALL'
-                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                  : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
-              }`}
-            >
-              All Questions ({faqs.length})
-            </button>
-            {FAQ_CATEGORIES.map((cat) => {
-              const count = faqs.filter((f) => f.category.toLowerCase() === cat.toLowerCase()).length;
-              const isSelected = activeCategoryFilter.toLowerCase() === cat.toLowerCase();
-              return (
+          <div className="flex items-center gap-3">
+            <div className="flex items-center bg-[#09090b] border border-white/[0.08] rounded-lg p-1 text-xs">
+              {(['en', 'ar', 'tr'] as const).map((code) => (
                 <button
-                  key={cat}
+                  key={code}
                   type="button"
-                  onClick={() => setActiveCategoryFilter(cat)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
-                    isSelected
-                      ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                      : 'bg-slate-950 text-slate-400 border border-slate-800 hover:text-white'
+                  onClick={() => setDisplayLang(code)}
+                  className={`px-2.5 py-1 rounded-md font-medium cursor-pointer ${
+                    displayLang === code
+                      ? 'bg-white text-[#09090b]'
+                      : 'text-zinc-400 hover:text-white'
                   }`}
                 >
-                  <span>{cat}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${isSelected ? 'bg-slate-950/30 text-slate-950' : 'bg-slate-800 text-slate-400'}`}>
-                    {count}
-                  </span>
+                  {code.toUpperCase()}
                 </button>
-              );
-            })}
-          </div>
-
-          {/* Search Input & Language Switcher */}
-          <div className="flex items-center gap-3">
-            <div className="relative w-full sm:w-56">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search questions..."
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              />
+              ))}
             </div>
 
-            <div className="flex bg-slate-950 border border-slate-800 rounded-xl p-1 text-xs flex-shrink-0">
-              <button
-                type="button"
-                onClick={() => setDisplayLanguage('en')}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  displayLanguage === 'en' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setDisplayLanguage('ar')}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  displayLanguage === 'ar' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                عربي
-              </button>
-              <button
-                type="button"
-                onClick={() => setDisplayLanguage('tr')}
-                className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                  displayLanguage === 'tr' ? 'bg-slate-800 text-white' : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                TR
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090b] text-xs font-semibold cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Add Question</span>
+            </button>
           </div>
         </div>
 
-        {/* FAQs List Items */}
-        {filteredFaqs.length === 0 ? (
-          <div className="text-center py-16 px-4 space-y-3">
-            <HelpCircle className="w-12 h-12 text-slate-700 mx-auto" />
-            <p className="text-slate-300 font-semibold text-base">No questions found</p>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              Create comprehensive answers for client inquiries using the + Add Question button.
+        {loading ? (
+          <div className="p-16 flex flex-col items-center gap-3">
+            <Loader2 className="w-6 h-6 text-zinc-400 animate-spin" />
+            <p className="text-xs font-mono text-zinc-500">Loading FAQs...</p>
+          </div>
+        ) : faqs.length === 0 ? (
+          <div className="p-16 text-center space-y-2">
+            <HelpCircle className="w-8 h-8 text-zinc-600 mx-auto" />
+            <p className="text-sm font-medium text-zinc-300">No FAQs in database yet</p>
+            <p className="text-xs text-zinc-500">
+              Add questions here to manage the live FAQ accordion directly from CMS.
             </p>
           </div>
         ) : (
-          <div className="space-y-4">
-            {filteredFaqs.map((faq) => {
-              const isExpanded = expandedFaqId === faq.id;
-              const displayQuestion =
-                displayLanguage === 'ar'
+          <div className="divide-y divide-white/[0.06]">
+            {faqs.map((faq, index) => {
+              const question =
+                displayLang === 'ar'
                   ? faq.questionAr || faq.questionEn
-                  : displayLanguage === 'tr'
-                  ? faq.questionTr || faq.questionEn
-                  : faq.questionEn || faq.questionAr;
-
-              const displayAnswer =
-                displayLanguage === 'ar'
+                  : displayLang === 'tr'
+                    ? faq.questionTr || faq.questionEn
+                    : faq.questionEn;
+              const answer =
+                displayLang === 'ar'
                   ? faq.answerAr || faq.answerEn
-                  : displayLanguage === 'tr'
-                  ? faq.answerTr || faq.answerEn
-                  : faq.answerEn || faq.answerAr;
+                  : displayLang === 'tr'
+                    ? faq.answerTr || faq.answerEn
+                    : faq.answerEn;
 
               return (
                 <div
                   key={faq.id}
-                  className="bg-slate-950/70 border border-slate-800 rounded-2xl overflow-hidden transition-all hover:border-slate-700"
+                  className={`p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4 hover:bg-white/[0.02] transition-colors ${
+                    faq.isPublished ? '' : 'opacity-60'
+                  }`}
                 >
-                  {/* Card Header Accordion */}
-                  <div className="p-4 sm:p-5 flex items-start justify-between gap-4">
-                    <div
-                      className="flex-1 cursor-pointer flex items-start gap-3"
-                      onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
-                    >
-                      <span className="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400 font-bold mt-0.5">
-                        #{faq.orderIndex}
+                  <div className="flex items-start gap-4 min-w-0">
+                    <div className="flex flex-col items-center gap-1 pt-0.5 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => void handleReorder(index, 'up')}
+                        disabled={index === 0}
+                        className="p-1 text-zinc-500 hover:text-white disabled:opacity-20 cursor-pointer"
+                      >
+                        <ArrowUp className="w-3.5 h-3.5" />
+                      </button>
+                      <span className="font-mono text-[11px] text-zinc-500">
+                        {String(index + 1).padStart(2, '0')}
                       </span>
-
-                      <div className="space-y-1.5 flex-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                            {faq.category}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleTogglePublished(faq);
-                            }}
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-all ${
-                              faq.isPublished
-                                ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
-                                : 'bg-slate-800 text-slate-500 border-slate-700/60'
-                            }`}
-                          >
-                            {faq.isPublished ? 'Published' : 'Draft'}
-                          </button>
-                        </div>
-
-                        <h3
-                          className="font-bold text-sm sm:text-base text-white tracking-tight"
-                          dir={displayLanguage === 'ar' ? 'rtl' : 'ltr'}
-                        >
-                          {displayQuestion}
-                        </h3>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => void handleReorder(index, 'down')}
+                        disabled={index === faqs.length - 1}
+                        className="p-1 text-zinc-500 hover:text-white disabled:opacity-20 cursor-pointer"
+                      >
+                        <ArrowDown className="w-3.5 h-3.5" />
+                      </button>
                     </div>
 
-                    {/* Actions and Expand chevron */}
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => handleOpenEditModal(faq)}
-                        className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900 transition-colors"
-                        title="Edit Question"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteFaq(faq.id, faq.questionEn)}
-                        className="p-1.5 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-rose-500/10 transition-colors"
-                        title="Delete Question"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setExpandedFaqId(isExpanded ? null : faq.id)}
-                        className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-900 transition-colors"
-                      >
-                        {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-                      </button>
+                    <div className="min-w-0 space-y-1.5" dir={displayLang === 'ar' ? 'rtl' : 'ltr'}>
+                      <h3 className="text-sm sm:text-base font-medium text-white">{question}</h3>
+                      <p className="text-xs text-zinc-500 max-w-2xl leading-relaxed line-clamp-2">
+                        {answer}
+                      </p>
                     </div>
                   </div>
 
-                  {/* Answer Preview / Expanded Body */}
-                  {isExpanded && (
-                    <div className="px-5 pb-5 pt-1 border-t border-slate-850 space-y-3">
-                      <p
-                        className="text-xs sm:text-sm text-slate-300 leading-relaxed"
-                        dir={displayLanguage === 'ar' ? 'rtl' : 'ltr'}
-                      >
-                        {displayAnswer}
-                      </p>
+                  <div className="flex items-center gap-2 shrink-0 self-end sm:self-start">
+                    <button
+                      type="button"
+                      onClick={() => void handleTogglePublished(faq)}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                        faq.isPublished
+                          ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                          : 'bg-white/[0.04] text-zinc-400 border-white/[0.08]'
+                      }`}
+                    >
+                      {faq.isPublished ? (
+                        <Eye className="w-3.5 h-3.5" />
+                      ) : (
+                        <EyeOff className="w-3.5 h-3.5" />
+                      )}
+                      <span>{faq.isPublished ? 'Published' : 'Draft'}</span>
+                    </button>
 
-                      {/* Multilingual Question Preview */}
-                      <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-900 text-[11px] text-slate-500">
-                        {displayLanguage !== 'en' && faq.questionEn && (
-                          <span>
-                            <strong className="text-slate-600 font-mono text-[10px]">EN:</strong> {faq.questionEn}
-                          </span>
-                        )}
-                        {displayLanguage !== 'ar' && faq.questionAr && (
-                          <span dir="rtl">
-                            <strong className="text-slate-600 font-mono text-[10px]">AR:</strong> {faq.questionAr}
-                          </span>
-                        )}
-                        {displayLanguage !== 'tr' && faq.questionTr && (
-                          <span>
-                            <strong className="text-slate-600 font-mono text-[10px]">TR:</strong> {faq.questionTr}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(faq)}
+                      className="p-2 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.08] cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDelete(faq.id)}
+                      className="p-2 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               );
             })}
@@ -732,229 +514,119 @@ export const AdminFaqs: React.FC = () => {
         )}
       </div>
 
-      {/* ============================================================== */}
-      {/* ADD / EDIT FAQ MODAL                                           */}
-      {/* ============================================================== */}
+      {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden my-8">
-            {/* Modal Header */}
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="p-2 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20">
-                  <HelpCircle className="w-5 h-5" />
-                </span>
-                <div>
-                  <h3 className="font-bold text-base text-white">
-                    {editingFaqId ? 'Edit FAQ Item' : 'New FAQ Item'}
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Define category, published status, questions, and answers across languages.
-                  </p>
-                </div>
-              </div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+          <div className="bg-[#111114] border border-white/[0.1] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden my-8">
+            <div className="p-5 border-b border-white/[0.08] flex items-center justify-between">
+              <h3 className="text-base font-semibold text-white">
+                {editingId ? 'Edit Question' : 'Add Question'}
+              </h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800"
+                className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-white/[0.08]"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Modal Form */}
-            <form onSubmit={handleSubmitModal} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
-              {/* Category, Order, Published */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 block">Category *</label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) => setFormData((p) => ({ ...p, category: e.target.value }))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  >
-                    {FAQ_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>{cat}</option>
-                    ))}
-                    <option value="Custom">+ Custom Category...</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 block">Order Index</label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={formData.orderIndex}
-                    onChange={(e) => setFormData((p) => ({ ...p, orderIndex: parseInt(e.target.value, 10) || 1 }))}
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
-                </div>
-
-                <div className="flex flex-col justify-end">
-                  <label className="flex items-center gap-2 p-2 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={formData.isPublished}
-                      onChange={(e) => setFormData((p) => ({ ...p, isPublished: e.target.checked }))}
-                      className="rounded border-slate-800 text-emerald-500 focus:ring-0"
-                    />
-                    <span className="text-xs font-semibold text-slate-300">Published</span>
-                  </label>
+            <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[78vh] overflow-y-auto">
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <span className="text-xs font-mono uppercase tracking-wider text-zinc-500">
+                  Question & Answer
+                </span>
+                <div className="flex gap-1 bg-[#09090b] p-1 rounded-lg border border-white/[0.06]">
+                  {(['en', 'ar', 'tr'] as const).map((code) => (
+                    <button
+                      key={code}
+                      type="button"
+                      onClick={() => setModalTab(code)}
+                      className={`px-3 py-1 rounded-md text-xs font-medium cursor-pointer ${
+                        modalTab === code
+                          ? 'bg-white text-[#09090b]'
+                          : 'text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {code === 'en' ? 'EN' : code === 'ar' ? 'AR (RTL)' : 'TR'}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {formData.category === 'Custom' && (
+              <div className="space-y-4" dir={modalTab === 'ar' ? 'rtl' : 'ltr'}>
                 <div>
-                  <label className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5 block">Custom Category Name *</label>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Question ({modalTab.toUpperCase()}) *
+                  </label>
                   <input
                     type="text"
-                    required
-                    value={formData.customCategory}
-                    onChange={(e) => setFormData((p) => ({ ...p, customCategory: e.target.value }))}
-                    placeholder="e.g. Security & Compliance"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    value={formData[`question${modalSuffix}`]}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        [`question${modalSuffix}`]: e.target.value,
+                      }))
+                    }
+                    placeholder="e.g. What types of projects do you take on?"
+                    className={inputClass}
                   />
                 </div>
-              )}
-
-              {/* Multilingual Tabs */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                  <span className="text-xs font-bold text-slate-300 uppercase tracking-wider">
-                    Question & Answer Across Languages
-                  </span>
-                  <div className="flex gap-1 bg-slate-950 p-1 rounded-xl text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setModalTab('en')}
-                      className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                        modalTab === 'en' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      EN
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setModalTab('ar')}
-                      className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                        modalTab === 'ar' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      عربي
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setModalTab('tr')}
-                      className={`px-2.5 py-1 rounded-lg font-semibold transition-colors ${
-                        modalTab === 'tr' ? 'bg-amber-600 text-white' : 'text-slate-400 hover:text-white'
-                      }`}
-                    >
-                      TR
-                    </button>
-                  </div>
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Answer ({modalTab.toUpperCase()}) *
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={formData[`answer${modalSuffix}`]}
+                    onChange={(e) =>
+                      setFormData((prev) => ({
+                        ...prev,
+                        [`answer${modalSuffix}`]: e.target.value,
+                      }))
+                    }
+                    placeholder="Clear, concise response..."
+                    className={inputClass}
+                  />
                 </div>
-
-                {modalTab === 'en' && (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-300 mb-1 block">Question (English) *</label>
-                      <input
-                        type="text"
-                        value={formData.questionEn}
-                        onChange={(e) => setFormData((p) => ({ ...p, questionEn: e.target.value }))}
-                        placeholder="e.g. How do you approach architectural discovery and sprints?"
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-300 mb-1 block">Answer (English) *</label>
-                      <textarea
-                        rows={4}
-                        value={formData.answerEn}
-                        onChange={(e) => setFormData((p) => ({ ...p, answerEn: e.target.value }))}
-                        placeholder="Clear answer explaining sprints, milestones, and testing..."
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {modalTab === 'ar' && (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-300 mb-1 block text-right">السؤال (بالعربية)</label>
-                      <input
-                        type="text"
-                        dir="rtl"
-                        value={formData.questionAr}
-                        onChange={(e) => setFormData((p) => ({ ...p, questionAr: e.target.value }))}
-                        placeholder="مثال: كيف تدير مراحل التخطيط المعماري وتسليم المشاريع؟"
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-right"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-300 mb-1 block text-right">الإجابة (بالعربية)</label>
-                      <textarea
-                        rows={4}
-                        dir="rtl"
-                        value={formData.answerAr}
-                        onChange={(e) => setFormData((p) => ({ ...p, answerAr: e.target.value }))}
-                        placeholder="إجابة واضحة تشرح الخطوات، الفحوصات البرمجية، ومرونة التطوير..."
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500 text-right"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {modalTab === 'tr' && (
-                  <div className="space-y-3">
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-300 mb-1 block">Soru (Türkçe)</label>
-                      <input
-                        type="text"
-                        value={formData.questionTr}
-                        onChange={(e) => setFormData((p) => ({ ...p, questionTr: e.target.value }))}
-                        placeholder="Örn: Mimari planlama ve geliştirme sürecini nasıl yönetiyorsunuz?"
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-semibold text-slate-300 mb-1 block">Cevap (Türkçe)</label>
-                      <textarea
-                        rows={4}
-                        value={formData.answerTr}
-                        onChange={(e) => setFormData((p) => ({ ...p, answerTr: e.target.value }))}
-                        placeholder="Süreç adımlarını, testleri ve teslimat modelini açıklayan net yanıt..."
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-white placeholder-slate-600 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                      />
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* Modal Actions */}
-              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+              <label className="flex items-center gap-3 p-3 rounded-xl bg-[#09090b] border border-white/[0.08] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.isPublished}
+                  onChange={(e) =>
+                    setFormData((prev) => ({ ...prev, isPublished: e.target.checked }))
+                  }
+                  className="w-4 h-4 rounded"
+                />
+                <div>
+                  <span className="text-xs font-medium text-white block">Published</span>
+                  <span className="text-[11px] text-zinc-500 block">
+                    Visible inside the public FAQ accordion
+                  </span>
+                </div>
+              </label>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white rounded-xl bg-slate-800 hover:bg-slate-700 transition-colors"
+                  className="px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.1] text-xs font-medium text-zinc-300 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submittingModal}
-                  className="flex items-center gap-2 px-5 py-2 text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 disabled:opacity-50 rounded-xl transition-all shadow-md shadow-emerald-500/20"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-white hover:bg-zinc-200 text-[#09090b] text-xs font-semibold disabled:opacity-50 cursor-pointer"
                 >
-                  {submittingModal ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Saving...</span>
-                    </>
+                  {submitting ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <span>{editingFaqId ? 'Update Question' : 'Save Question'}</span>
+                    <Check className="w-3.5 h-3.5" />
                   )}
+                  <span>{editingId ? 'Save Changes' : 'Create Question'}</span>
                 </button>
               </div>
             </form>

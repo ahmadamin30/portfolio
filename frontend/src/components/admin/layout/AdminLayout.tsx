@@ -1,40 +1,26 @@
-﻿import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import AdminSidebar from './AdminSidebar';
 import AdminHeader from './AdminHeader';
 
 export const AdminLayout: React.FC = () => {
-  const [isMobileOpen, setIsMobileOpen] = useState<boolean>(false);
-
-  // Auto-close mobile drawer when viewport expands to desktop size
-  useEffect(() => {
-    const handleResize = (): void => {
-      if (window.innerWidth >= 768 && isMobileOpen) {
-        setIsMobileOpen(false);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, [isMobileOpen]);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-row text-slate-100 overflow-hidden">
-      {/* Admin Sidebar Navigation */}
+    <div className="min-h-screen bg-[#09090b] text-zinc-100 flex">
+      {/* Sidebar Component */}
       <AdminSidebar
-        isMobileOpen={isMobileOpen}
-        onCloseMobile={() => setIsMobileOpen(false)}
+        isOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
 
-      {/* Main Content Column */}
-      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
-        {/* Sticky Top Header */}
-        <AdminHeader
-          isMobileOpen={isMobileOpen}
-          onToggleMobile={() => setIsMobileOpen((prev) => !prev)}
-        />
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64 transition-all duration-300">
+        {/* Top Header */}
+        <AdminHeader onMenuClick={() => setSidebarOpen(true)} />
 
-        {/* Scrollable Main Content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 bg-slate-950">
+        {/* Dynamic Child Route Content */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
           <Outlet />
         </main>
       </div>

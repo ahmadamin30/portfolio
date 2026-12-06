@@ -1,7 +1,22 @@
-import React from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { usePublicPortfolio } from '../../context/PublicPortfolioContext';
+import api from '../../services/api';
+
+interface ApiServiceRecord {
+  id: number;
+  serviceNumber: string;
+  titleAr: string;
+  titleEn: string;
+  titleTr: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  descriptionTr: string;
+  icon?: string | null;
+  isActive: boolean;
+  orderIndex: number;
+}
 
 const EASE_EDITORIAL: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -358,9 +373,108 @@ const SERVICE_CARDS: ServiceCardConfig[] = [
   },
 ];
 
+interface ResolvedServiceCard {
+  id: string;
+  title: string;
+  description: string;
+  visual: React.ReactNode;
+}
+
+const renderServiceVisual = (presetKey: string | null | undefined, index: number): React.ReactNode => {
+  const normalized = (presetKey || '').toLowerCase().trim();
+  if (normalized === 'fullstack-web' || normalized === 'code' || normalized === 'globe') {
+    return <FullStackVisual />;
+  }
+  if (normalized === 'mobile-apps' || normalized === 'smartphone') {
+    return <MobileAppVisual />;
+  }
+  if (normalized === 'backend-cms' || normalized === 'server' || normalized === 'database' || normalized === 'cloud') {
+    return <BackendCmsVisual />;
+  }
+  if (normalized === 'ui-multilingual' || normalized === 'shield' || normalized === 'cpu') {
+    return <MultilingualUiVisual />;
+  }
+  const fallbackVisuals = [
+    <FullStackVisual key="v0" />,
+    <MobileAppVisual key="v1" />,
+    <BackendCmsVisual key="v2" />,
+    <MultilingualUiVisual key="v3" />,
+  ];
+  return fallbackVisuals[index % fallbackVisuals.length];
+};
+
 export const ServicesSection: React.FC = () => {
-  const { dir, t, requestServiceInquiry } = usePublicPortfolio();
+  const { language, dir, settings, t, requestServiceInquiry } = usePublicPortfolio();
   const prefersReducedMotion = useReducedMotion();
+  const [apiServices, setApiServices] = useState<ApiServiceRecord[]>([]);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchServices = async (): Promise<void> => {
+      try {
+        const res = await api
+          .get<{ data?: ApiServiceRecord[] }>('/services?activeOnly=true')
+          .catch(() => ({ data: { data: [] as ApiServiceRecord[] } }));
+        if (mounted && Array.isArray(res.data?.data) && res.data.data.length > 0) {
+          const sorted = [...res.data.data].sort((a, b) => a.orderIndex - b.orderIndex);
+          setApiServices(sorted);
+        }
+      } catch {
+        // Fallback seamlessly to curated 4-card defaults
+      }
+    };
+    void fetchServices();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const headerCopy = useMemo(() => {
+    const suffix: 'Ar' | 'Tr' | 'En' =
+      language === 'ar' ? 'Ar' : language === 'tr' ? 'Tr' : 'En';
+    const raw =
+      settings?.sectionCopywriting &&
+      typeof settings.sectionCopywriting === 'object' &&
+      'services' in settings.sectionCopywriting
+        ? settings.sectionCopywriting.services
+        : undefined;
+    return {
+      heading: raw?.[`title${suffix}`]?.trim() || t('services.heading'),
+      subtitle: raw?.[`subtitle${suffix}`]?.trim() || t('services.subtitle'),
+    };
+  }, [language, settings, t]);
+
+  const serviceCards = useMemo<ResolvedServiceCard[]>(() => {
+    if (apiServices.length > 0) {
+      return apiServices.map((svc, idx) => {
+        const title =
+          language === 'ar'
+            ? svc.titleAr?.trim() || svc.titleEn
+            : language === 'tr'
+              ? svc.titleTr?.trim() || svc.titleEn
+              : svc.titleEn;
+        const description =
+          language === 'ar'
+            ? svc.descriptionAr?.trim() || svc.descriptionEn
+            : language === 'tr'
+              ? svc.descriptionTr?.trim() || svc.descriptionEn
+              : svc.descriptionEn;
+        return {
+          id: `svc-${svc.id}`,
+          title,
+          description,
+          visual: renderServiceVisual(svc.icon, idx),
+        };
+      });
+    }
+
+    return SERVICE_CARDS.map((card) => ({
+      id: card.id,
+      title: t(card.titleKey),
+      description: t(card.descKey),
+      visual: card.visual,
+    }));
+  }, [apiServices, language, t]);
 
   const handleStartProject = (serviceTitle: string): void => {
     requestServiceInquiry(serviceTitle);
@@ -412,21 +526,21 @@ export const ServicesSection: React.FC = () => {
               id="services-heading"
               className="font-sans text-3xl sm:text-4xl lg:text-[2.6rem] font-semibold tracking-[-0.025em] rtl:tracking-normal leading-[1.12] text-zinc-900 dark:text-[#F5F5F7]"
             >
-              {t('services.heading')}
+              {headerCopy.heading}
             </h2>
           </div>
 
           <div className="lg:col-span-6 lg:justify-self-end">
             <p className="max-w-md font-sans text-sm sm:text-base leading-relaxed rtl:leading-[1.82] text-zinc-500 dark:text-[#A1A1AA]">
-              {t('services.subtitle')}
+              {headerCopy.subtitle}
             </p>
           </div>
         </motion.div>
 
-        {/* Balanced 2x2 Editorial Bento Grid (4 Services) */}
+        {/* Balanced 2x2 Editorial Bento Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-          {SERVICE_CARDS.map((card, index) => {
-            const serviceTitle = t(card.titleKey);
+          {serviceCards.map((card, index) => {
+            const serviceTitle = card.title;
 
             return (
               <motion.article
@@ -454,7 +568,7 @@ export const ServicesSection: React.FC = () => {
                       {serviceTitle}
                     </h3>
                     <p className="mt-2.5 font-sans text-sm sm:text-[15px] leading-relaxed rtl:leading-[1.8] text-zinc-600 dark:text-[#A1A1AA]">
-                      {t(card.descKey)}
+                      {card.description}
                     </p>
                   </div>
 

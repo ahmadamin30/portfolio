@@ -16,6 +16,7 @@ import {
   resolveRealContactValue,
   buildWhatsAppUrl,
   buildMailtoUrl,
+  buildPhoneHref,
 } from '../../config/contact';
 import api from '../../services/api';
 
@@ -35,7 +36,8 @@ interface FormErrors {
 }
 
 export const ContactSection: React.FC = () => {
-  const { settings, socialLinks, dir, t, selectedServiceInquiry } = usePublicPortfolio();
+  const { language, settings, socialLinks, dir, t, selectedServiceInquiry } =
+    usePublicPortfolio();
   const prefersReducedMotion = useReducedMotion();
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -57,6 +59,28 @@ export const ContactSection: React.FC = () => {
     settings?.contactEmail || settings?.emailContact,
     CONTACT_CONFIG.email
   );
+
+  const phoneDisplay = resolveRealContactValue(
+    settings?.phoneNumber,
+    CONTACT_CONFIG.phoneDisplay
+  );
+  const phoneHref = buildPhoneHref(phoneDisplay);
+  const whatsappNumber = settings?.whatsappNumber || CONTACT_CONFIG.whatsappNumber;
+
+  const headerCopy = useMemo(() => {
+    const suffix: 'Ar' | 'Tr' | 'En' =
+      language === 'ar' ? 'Ar' : language === 'tr' ? 'Tr' : 'En';
+    const raw =
+      settings?.sectionCopywriting &&
+      typeof settings.sectionCopywriting === 'object' &&
+      'contact' in settings.sectionCopywriting
+        ? settings.sectionCopywriting.contact
+        : undefined;
+    return {
+      heading: raw?.[`title${suffix}`]?.trim() || t('contact.heading'),
+      subtitle: raw?.[`subtitle${suffix}`]?.trim() || t('contact.subtitle'),
+    };
+  }, [language, settings, t]);
 
   const githubUrl = useMemo(() => {
     const candidate =
@@ -141,7 +165,7 @@ export const ContactSection: React.FC = () => {
       lines.push('', formData.message.trim());
     }
 
-    const url = buildWhatsAppUrl(lines.join('\n'));
+    const url = buildWhatsAppUrl(lines.join('\n'), whatsappNumber);
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 
@@ -240,11 +264,11 @@ export const ContactSection: React.FC = () => {
                   id="contact-heading"
                   className="font-sans text-3xl sm:text-4xl lg:text-[2.5rem] font-semibold tracking-[-0.025em] rtl:tracking-normal leading-[1.14] text-zinc-900 dark:text-[#F5F5F7]"
                 >
-                  {t('contact.heading')}
+                  {headerCopy.heading}
                 </h2>
 
                 <p className="mt-4 max-w-sm font-sans text-sm sm:text-base leading-relaxed rtl:leading-[1.82] text-zinc-500 dark:text-[#A1A1AA]">
-                  {t('contact.subtitle')}
+                  {headerCopy.subtitle}
                 </p>
               </div>
 
@@ -286,11 +310,11 @@ export const ContactSection: React.FC = () => {
                     ·
                   </span>
                   <a
-                    href={CONTACT_CONFIG.phoneHref}
+                    href={phoneHref}
                     dir="ltr"
                     className="tabular-nums hover:text-zinc-900 dark:hover:text-zinc-300 transition-colors"
                   >
-                    {CONTACT_CONFIG.phoneDisplay}
+                    {phoneDisplay}
                   </a>
                 </div>
               </div>

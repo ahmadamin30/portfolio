@@ -29,12 +29,35 @@ export function resolveRealContactValue(
   return trimmed;
 }
 
-export function buildWhatsAppUrl(message?: string): string {
+export function normalizeWhatsAppNumber(
+  candidate: string | null | undefined
+): string {
+  const digits = (candidate ?? '').replace(/\D/g, '');
+  if (digits.length >= 7) {
+    return digits;
+  }
+  return CONTACT_CONFIG.whatsappNumber;
+}
+
+export function buildPhoneHref(phoneDisplay: string | null | undefined): string {
+  const cleaned = (phoneDisplay ?? '').replace(/[^\d+]/g, '');
+  if (cleaned.length >= 7) {
+    return `tel:${cleaned}`;
+  }
+  return CONTACT_CONFIG.phoneHref;
+}
+
+export function buildWhatsAppUrl(
+  message?: string,
+  whatsappNumber?: string | null
+): string {
+  const targetNumber = normalizeWhatsAppNumber(whatsappNumber);
+  const baseUrl = `https://wa.me/${targetNumber}`;
   const trimmed = message?.trim();
   if (!trimmed) {
-    return CONTACT_CONFIG.whatsappBaseUrl;
+    return baseUrl;
   }
-  return `${CONTACT_CONFIG.whatsappBaseUrl}?text=${encodeURIComponent(trimmed)}`;
+  return `${baseUrl}?text=${encodeURIComponent(trimmed)}`;
 }
 
 export function buildMailtoUrl(

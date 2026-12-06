@@ -4,7 +4,12 @@ import { Mail } from 'lucide-react';
 import { FaLinkedin } from 'react-icons/fa';
 import { SiGithub, SiWhatsapp } from 'react-icons/si';
 import { PublicPortfolioProvider, usePublicPortfolio } from '../../context/PublicPortfolioContext';
-import { CONTACT_CONFIG, buildMailtoUrl, buildWhatsAppUrl } from '../../config/contact';
+import {
+  CONTACT_CONFIG,
+  resolveRealContactValue,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+} from '../../config/contact';
 import AdvaxPreloader from '../../components/public/AdvaxPreloader';
 import Header from '../../components/public/Header';
 import TopCornerControls from '../../components/public/TopCornerControls';
@@ -18,7 +23,7 @@ import ContactSection from '../../components/public/ContactSection';
 import { ProjectShowcase } from '@/components/ui/project-showcase';
 
 const HomePageContent: React.FC = () => {
-  const { t } = usePublicPortfolio();
+  const { language, settings, t } = usePublicPortfolio();
   const [isRevealed, setIsRevealed] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('hasSeenAdvaxPreloader') === 'true';
@@ -26,6 +31,25 @@ const HomePageContent: React.FC = () => {
       return false;
     }
   });
+
+  const langSuffix: 'Ar' | 'Tr' | 'En' =
+    language === 'ar' ? 'Ar' : language === 'tr' ? 'Tr' : 'En';
+  const projectsHeading =
+    settings?.sectionCopywriting?.projects?.[`title${langSuffix}`]?.trim() ||
+    t('nav.projects');
+  const footerEmail = resolveRealContactValue(
+    settings?.contactEmail || settings?.emailContact,
+    CONTACT_CONFIG.email
+  );
+  const footerLinkedin = resolveRealContactValue(
+    settings?.linkedinUrl,
+    CONTACT_CONFIG.socials.linkedin
+  );
+  const footerGithub = resolveRealContactValue(
+    settings?.githubUrl,
+    CONTACT_CONFIG.socials.github
+  );
+  const footerWhatsApp = buildWhatsAppUrl(undefined, settings?.whatsappNumber);
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-[#09090b] text-zinc-900 dark:text-zinc-100 selection:bg-zinc-200 dark:selection:bg-zinc-800 selection:text-zinc-900 dark:selection:text-white relative overflow-x-clip flex flex-col items-center transition-colors duration-300">
@@ -156,7 +180,7 @@ const HomePageContent: React.FC = () => {
 
             {/* Section 02: Projects (Interactive Floating Cursor Showcase) */}
             <ScrollRevealSection id="projects" className="py-20 px-4 sm:px-8 max-w-6xl mx-auto w-full">
-              <ProjectShowcase title={t('nav.projects')} />
+              <ProjectShowcase title={projectsHeading} />
             </ScrollRevealSection>
 
             {/* Section 03: Skills (Split Editorial Interactive Inspector) */}
@@ -178,7 +202,7 @@ const HomePageContent: React.FC = () => {
 
                 <div className="flex items-center gap-4">
                   <a
-                    href={CONTACT_CONFIG.socials.linkedin}
+                    href={footerLinkedin}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="LinkedIn"
@@ -187,7 +211,7 @@ const HomePageContent: React.FC = () => {
                     <FaLinkedin className="w-4 h-4" />
                   </a>
                   <a
-                    href={CONTACT_CONFIG.socials.github}
+                    href={footerGithub}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="GitHub"
@@ -196,7 +220,7 @@ const HomePageContent: React.FC = () => {
                     <SiGithub className="w-4 h-4" />
                   </a>
                   <a
-                    href={buildWhatsAppUrl()}
+                    href={footerWhatsApp}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="WhatsApp"
@@ -205,7 +229,7 @@ const HomePageContent: React.FC = () => {
                     <SiWhatsapp className="w-4 h-4" />
                   </a>
                   <a
-                    href={buildMailtoUrl()}
+                    href={buildMailtoUrl(footerEmail)}
                     aria-label="Email"
                     className="text-zinc-500 hover:text-zinc-900 dark:hover:text-[#F5F5F7] transition-colors"
                   >

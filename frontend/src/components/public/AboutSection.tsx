@@ -7,10 +7,42 @@ import {
   useReducedMotion,
   type MotionValue,
 } from 'framer-motion';
-import { usePublicPortfolio } from '../../context/PublicPortfolioContext';
+import {
+  usePublicPortfolio,
+  type PortfolioLanguage,
+} from '../../context/PublicPortfolioContext';
+import api from '../../services/api';
+import { resolveAssetUrl } from '../../lib/media';
+
+interface ApiExperienceRecord {
+  id: number;
+  startDate: string;
+  endDate?: string | null;
+  degreeOrRoleEn: string;
+  degreeOrRoleAr: string;
+  degreeOrRoleTr: string;
+  institutionOrCompanyEn: string;
+  institutionOrCompanyAr: string;
+  institutionOrCompanyTr: string;
+  locationEn: string;
+  locationAr: string;
+  locationTr: string;
+  descriptionEn: string;
+  descriptionAr: string;
+  descriptionTr: string;
+  orderIndex: number;
+}
 
 const DEFAULT_PORTRAIT = '/ahmad-alamin.jpg';
 const EASE_EDITORIAL: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+const LEGACY_PLACEHOLDER_PATTERN =
+  /global tech systems|senior full-stack engineer|b\.s\. in computer engineering|sep 2018|jun 2022|jan 2023|fault-tolerant solutions|high-impact digital experiences|crafting high-impact|scalable enterprise platforms/i;
+
+const isLegacyPlaceholderText = (text: string | null | undefined): boolean => {
+  if (!text) return false;
+  return LEGACY_PLACEHOLDER_PATTERN.test(text);
+};
 
 interface ScrollHighlightWordProps {
   word: string;
@@ -257,7 +289,7 @@ const JourneyTimeline: React.FC<JourneyTimelineProps> = ({
 };
 
 export const AboutSection: React.FC = () => {
-  const { dir, t, settings } = usePublicPortfolio();
+  const { language, dir, t, settings } = usePublicPortfolio();
   const sectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
@@ -268,24 +300,119 @@ export const AboutSection: React.FC = () => {
   });
   const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [18, -18]);
 
-  const [imgSrc, setImgSrc] = useState<string>(() => {
-    return settings?.avatarUrl || settings?.profilePhotoUrl || DEFAULT_PORTRAIT;
-  });
+  const [imgSrc, setImgSrc] = useState<string>(() =>
+    resolveAssetUrl(settings?.avatarUrl || settings?.profilePhotoUrl, DEFAULT_PORTRAIT)
+  );
+  const [apiMilestones, setApiMilestones] = useState<ApiExperienceRecord[]>([]);
 
   useEffect(() => {
-    const resolvedPhoto = settings?.avatarUrl || settings?.profilePhotoUrl;
-    if (resolvedPhoto) {
-      setImgSrc(resolvedPhoto);
-    }
+    setImgSrc(
+      resolveAssetUrl(settings?.avatarUrl || settings?.profilePhotoUrl, DEFAULT_PORTRAIT)
+    );
   }, [settings?.avatarUrl, settings?.profilePhotoUrl]);
 
-  const statementLead = t('about.statementLead');
-  const statementRole = t('about.statementRole');
-  const editorialBody = t('about.editorialBody');
-  const timelineHeading = t('about.timeline.heading');
+  useEffect(() => {
+    let mounted = true;
+    const fetchExperiences = async (): Promise<void> => {
+      try {
+        const res = await api
+          .get<{ data?: ApiExperienceRecord[] }>('/experience')
+          .catch(() => ({ data: { data: [] as ApiExperienceRecord[] } }));
+        if (mounted && Array.isArray(res.data?.data) && res.data.data.length > 0) {
+          const validRows = res.data.data.filter(
+            (row) =>
+              !isLegacyPlaceholderText(row.institutionOrCompanyEn) &&
+              !isLegacyPlaceholderText(row.degreeOrRoleEn) &&
+              !isLegacyPlaceholderText(row.startDate) &&
+              !isLegacyPlaceholderText(row.descriptionEn)
+          );
+          if (validRows.length > 0) {
+            const sorted = [...validRows].sort((a, b) => a.orderIndex - b.orderIndex);
+            setApiMilestones(sorted);
+          }
+        }
+      } catch {
+        // Fallback cleanly to curated default milestones
+      }
+    };
+    void fetchExperiences();
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
-  const milestones = useMemo<TimelineMilestone[]>(
-    () => [
+  const langSuffix: 'Ar' | 'Tr' | 'En' =
+    language === 'ar' ? 'Ar' : language === 'tr' ? 'Tr' : 'En';
+
+  const { statementLead, statementRole, editorialBody, timelineHeading } = useMemo(() => {
+    const rawAbout = settings?.[`aboutText${langSuffix}`]?.trim();
+    const customAboutRaw = rawAbout && !isLegacyPlaceholderText(rawAbout) ? rawAbout : '';
+    let lead = t('about.statementLead');
+    let role = t('about.statementRole');
+
+    if (customAboutRaw) {
+      const dashIndex = customAboutRaw.indexOf('—');
+      if (dashIndex !== -1) {
+        lead = customAboutRaw.slice(0, dashIndex + 1);
+        role = customAboutRaw.slice(dashIndex + 1);
+      } else {
+        lead = customAboutRaw;
+        role = '';
+      }
+    }
+
+    const rawBody = settings?.[`aboutParagraph2${langSuffix}`]?.trim();
+    const customBody = rawBody && !isLegacyPlaceholderText(rawBody) ? rawBody : '';
+    const aboutCopy =
+      settings?.sectionCopywriting &&
+      typeof settings.sectionCopywriting === 'object' &&
+      'about' in settings.sectionCopywriting
+        ? settings.sectionCopywriting.about
+        : undefined;
+    const rawTimelineHeading = aboutCopy?.[`title${langSuffix}`]?.trim();
+    const customTimelineHeading =
+      rawTimelineHeading && !isLegacyPlaceholderText(rawTimelineHeading)
+        ? rawTimelineHeading
+        : '';
+
+    return {
+      statementLead: lead,
+      statementRole: role,
+      editorialBody: customBody || t('about.editorialBody'),
+      timelineHeading: customTimelineHeading || t('about.timeline.heading'),
+    };
+  }, [settings, langSuffix, t]);
+
+  const milestones = useMemo<TimelineMilestone[]>(() => {
+    const pick = (
+      item: ApiExperienceRecord,
+      prefix: 'degreeOrRole' | 'institutionOrCompany' | 'location' | 'description',
+      lang: PortfolioLanguage
+    ): string => {
+      const suffix = lang === 'ar' ? 'Ar' : lang === 'tr' ? 'Tr' : 'En';
+      const val = item[`${prefix}${suffix}`]?.trim();
+      return val || item[`${prefix}En`]?.trim() || '';
+    };
+
+    if (apiMilestones.length > 0) {
+      return apiMilestones.map((item) => {
+        const inst = pick(item, 'institutionOrCompany', language);
+        const loc = pick(item, 'location', language);
+        const meta = loc ? `${inst} · ${loc}` : inst;
+        const yearLabel = item.endDate
+          ? `${item.startDate}–${item.endDate}`
+          : item.startDate;
+        return {
+          id: `exp-${item.id}`,
+          year: yearLabel || undefined,
+          title: pick(item, 'degreeOrRole', language),
+          meta,
+          description: pick(item, 'description', language),
+        };
+      });
+    }
+
+    return [
       {
         id: 'biruni-2023',
         year: '2023',
@@ -321,9 +448,8 @@ export const AboutSection: React.FC = () => {
         meta: t('about.timeline.m5.meta'),
         description: t('about.timeline.m5.desc'),
       },
-    ],
-    [t]
-  );
+    ];
+  }, [apiMilestones, language, t]);
 
   return (
     <section

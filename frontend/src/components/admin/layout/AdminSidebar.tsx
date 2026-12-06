@@ -1,208 +1,170 @@
 import React from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import {
   LayoutDashboard,
   SlidersHorizontal,
-  User,
-  Workflow,
+  UserCircle,
+  GitBranch,
   Briefcase,
-  Code2,
-  GraduationCap,
-  Award,
+  Cpu,
   Layers,
   HelpCircle,
   Mail,
-  Globe,
-  Languages,
   LogOut,
-  Shield,
   X,
-  Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 
-export interface AdminSidebarProps {
-  isMobileOpen: boolean;
-  onCloseMobile: () => void;
+interface AdminSidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 interface NavItem {
   label: string;
-  to: string;
+  path: string;
   icon: React.ComponentType<{ className?: string }>;
-  badge?: string | number;
 }
 
-const portfolioContentItems: NavItem[] = [
-  { label: 'Overview', to: '/admin/dashboard', icon: LayoutDashboard },
-  { label: 'Hero & Settings', to: '/admin/hero-settings', icon: SlidersHorizontal },
-  { label: 'About Section', to: '/admin/about', icon: User },
-  { label: 'Workflow Steps', to: '/admin/workflow', icon: Workflow },
-  { label: 'Projects', to: '/admin/projects', icon: Briefcase },
-  { label: 'Skills', to: '/admin/skills', icon: Code2 },
-  { label: 'Experience', to: '/admin/experience', icon: GraduationCap },
-  { label: 'Certificates', to: '/admin/certificates', icon: Award },
-  { label: 'Services', to: '/admin/services', icon: Layers },
-  { label: 'FAQs', to: '/admin/faqs', icon: HelpCircle },
-];
+interface NavGroup {
+  groupTitle: string;
+  items: NavItem[];
+}
 
-const growthSettingsItems: NavItem[] = [
-  { label: 'Messages', to: '/admin/messages', icon: Mail, badge: 'Inbox' },
-  { label: 'SEO Hub', to: '/admin/seo', icon: Globe },
-  { label: 'Translations', to: '/admin/translations', icon: Languages },
-];
+export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) => {
+  const { logout } = useAuth();
 
-export const AdminSidebar: React.FC<AdminSidebarProps> = ({
-  isMobileOpen,
-  onCloseMobile,
-}) => {
-  const { admin, logout } = useAuth();
+  const navGroups: NavGroup[] = [
+    {
+      groupTitle: 'Workspace',
+      items: [
+        { label: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
+        { label: 'Hero & Contact', path: '/admin/hero-settings', icon: SlidersHorizontal },
+      ],
+    },
+    {
+      groupTitle: 'Live Sections',
+      items: [
+        { label: 'About', path: '/admin/about', icon: UserCircle },
+        { label: 'Journey Timeline', path: '/admin/experience', icon: GitBranch },
+        { label: 'Projects', path: '/admin/projects', icon: Briefcase },
+        { label: 'Skills', path: '/admin/skills', icon: Cpu },
+        { label: 'Services', path: '/admin/services', icon: Layers },
+        { label: 'FAQs', path: '/admin/faqs', icon: HelpCircle },
+      ],
+    },
+    {
+      groupTitle: 'Communication',
+      items: [
+        { label: 'Messages Inbox', path: '/admin/messages', icon: Mail },
+      ],
+    },
+  ];
 
-  const renderNavList = (items: NavItem[]) => (
-    <ul className="space-y-1">
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <li key={item.to}>
-            <NavLink
-              to={item.to}
-              onClick={onCloseMobile}
-              className={({ isActive }) =>
-                `flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium transition-all duration-150 group ${
-                  isActive
-                    ? 'bg-white text-slate-950 font-semibold shadow-md shadow-white/5'
-                    : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <div className="flex items-center gap-3">
-                    <Icon
-                      className={`w-4 h-4 transition-transform group-hover:scale-105 ${
-                        isActive ? 'text-slate-950' : 'text-slate-400 group-hover:text-slate-200'
-                      }`}
-                    />
-                    <span>{item.label}</span>
-                  </div>
-
-                  {item.badge && (
-                    <span
-                      className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${
-                        isActive
-                          ? 'bg-slate-900 text-white border-slate-700'
-                          : 'bg-slate-800 text-slate-300 border-slate-700/60'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </>
-              )}
-            </NavLink>
-          </li>
-        );
-      })}
-    </ul>
-  );
+  const handleLogout = (): void => {
+    logout();
+  };
 
   return (
     <>
-      {/* Mobile Drawer Backdrop */}
-      {isMobileOpen && (
+      {/* Mobile Backdrop Overlay */}
+      {isOpen && (
         <div
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-40 md:hidden transition-opacity duration-200"
-          onClick={onCloseMobile}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden transition-opacity"
+          onClick={onClose}
           aria-hidden="true"
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed md:sticky top-0 left-0 z-50 h-screen w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between transition-transform duration-300 ease-in-out md:translate-x-0 ${
-          isMobileOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 w-64 bg-[#09090b] border-r border-white/[0.08] text-zinc-300 flex flex-col transform transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        } lg:translate-x-0`}
       >
-        {/* Top Header Section */}
-        <div className="flex flex-col flex-1 min-h-0">
-          <div className="h-16 px-5 border-b border-slate-800 flex items-center justify-between flex-shrink-0">
-            <Link
-              to="/admin/dashboard"
-              onClick={onCloseMobile}
-              className="flex items-center gap-3 group"
-            >
-              <div className="p-2 bg-gradient-to-tr from-blue-600 to-indigo-500 rounded-xl text-white shadow-md shadow-blue-500/20 group-hover:scale-105 transition-transform">
-                <Shield className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-sm text-white tracking-tight">
-                    Admin Center
-                  </span>
-                  <span className="px-1.5 py-0.2 text-[9px] font-bold uppercase rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                    CMS
-                  </span>
-                </div>
-                <span className="text-[11px] text-slate-400 font-medium">
-                  Workspace Core
-                </span>
-              </div>
-            </Link>
-
-            {/* Close button on mobile */}
-            <button
-              onClick={onCloseMobile}
-              className="p-1.5 text-slate-400 hover:text-white md:hidden rounded-lg hover:bg-slate-800 transition-colors"
-              aria-label="Close sidebar"
-            >
-              <X className="w-5 h-5" />
-            </button>
+        {/* Brand Header */}
+        <div className="h-16 flex items-center justify-between px-5 border-b border-white/[0.08] shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/[0.12] flex items-center justify-center font-mono text-xs font-semibold text-white tracking-wider">
+              AX
+            </div>
+            <div>
+              <span className="font-semibold text-white text-sm tracking-tight block leading-tight">
+                ADVAX CMS
+              </span>
+              <span className="text-[11px] font-mono text-zinc-500 block">
+                Portfolio Control
+              </span>
+            </div>
           </div>
 
-          {/* Scrollable Navigation Groups */}
-          <nav className="flex-1 px-3 py-4 space-y-6 overflow-y-auto scrollbar-thin scrollbar-thumb-slate-800">
-            {/* Group 1: PORTFOLIO CONTENT */}
-            <div className="space-y-1.5">
-              <div className="px-3 text-[10px] font-bold text-slate-400 tracking-wider uppercase flex items-center gap-1.5">
-                <Sparkles className="w-3 h-3 text-blue-400" />
-                <span>Portfolio Content</span>
-              </div>
-              {renderNavList(portfolioContentItems)}
-            </div>
-
-            {/* Group 2: GROWTH & SETTINGS */}
-            <div className="space-y-1.5">
-              <div className="px-3 text-[10px] font-bold text-slate-400 tracking-wider uppercase">
-                Growth & Settings
-              </div>
-              {renderNavList(growthSettingsItems)}
-            </div>
-          </nav>
+          <button
+            type="button"
+            onClick={onClose}
+            className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+            aria-label="Close sidebar"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {/* Bottom Section: Admin User Card & Logout Action */}
-        <div className="p-3 border-t border-slate-800/80 bg-slate-900/50 space-y-3 flex-shrink-0">
-          {/* Admin Identity Card */}
-          <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-950/40 border border-slate-800/60">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-blue-500/20 flex-shrink-0">
-              {(admin?.name || admin?.username || admin?.email || 'A')
-                .charAt(0)
-                .toUpperCase()}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-white truncate">
-                {admin?.name || admin?.username || 'Administrator'}
-              </p>
-              <p className="text-[11px] text-slate-400 truncate">
-                {admin?.email || 'admin@example.com'}
-              </p>
-            </div>
-          </div>
+        {/* Navigation Links */}
+        <nav className="flex-1 px-3 py-5 space-y-6 overflow-y-auto">
+          {navGroups.map((group) => (
+            <div key={group.groupTitle} className="space-y-1">
+              <div className="px-3 mb-2 text-[10px] font-mono uppercase tracking-[0.16em] text-zinc-500">
+                {group.groupTitle}
+              </div>
 
-          {/* Logout Action */}
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.path}
+                    to={item.path}
+                    onClick={onClose}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 ${
+                        isActive
+                          ? 'bg-white/[0.08] text-white border border-white/[0.1]'
+                          : 'text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? 'text-sky-400' : 'text-zinc-500'
+                          }`}
+                        />
+                        <span>{item.label}</span>
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        {/* Bottom Actions */}
+        <div className="p-3 border-t border-white/[0.08] space-y-1 shrink-0">
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.04] transition-colors"
+          >
+            <span>Open Live Site</span>
+            <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
+          </a>
+
           <button
-            onClick={logout}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-semibold text-rose-300 bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 hover:border-rose-500/30 rounded-xl transition-all duration-150"
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>

@@ -5,6 +5,7 @@ import { useState, useRef, useEffect, useContext, useMemo } from "react"
 import { ArrowUpRight } from "lucide-react"
 import type { Project as SharedProject } from "@portfolio/shared"
 import api from "@/services/api"
+import { resolveAssetUrl } from "@/lib/media"
 import {
   PublicPortfolioContext,
   type PortfolioLanguage,
@@ -18,10 +19,6 @@ export interface Project {
   link: string
   image: string
 }
-
-const API_ORIGIN = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-).replace(/\/api\/?$/, "")
 
 const FALLBACK_IMAGES = [
   "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&auto=format&fit=crop&q=80",
@@ -110,14 +107,7 @@ const getLocalizedText = (
 }
 
 const resolveImageUrl = (imageUrl: string | undefined, index: number): string => {
-  if (!imageUrl || !imageUrl.trim()) {
-    return FALLBACK_IMAGES[index % FALLBACK_IMAGES.length]
-  }
-  const trimmed = imageUrl.trim()
-  if (trimmed.startsWith("/uploads/")) {
-    return `${API_ORIGIN}${trimmed}`
-  }
-  return trimmed
+  return resolveAssetUrl(imageUrl, FALLBACK_IMAGES[index % FALLBACK_IMAGES.length])
 }
 
 export interface ProjectShowcaseProps {
@@ -202,7 +192,7 @@ export function ProjectShowcase({
       return localizedDefaultProjects
     }
 
-    return published.slice(0, 3).map((item, index) => ({
+    return published.map((item, index) => ({
       id: item.id,
       title: getLocalizedText(item, "title", language),
       description: getLocalizedText(item, "description", language),

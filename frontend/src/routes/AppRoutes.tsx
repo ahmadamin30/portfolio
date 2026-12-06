@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import ProtectedRoute from '../components/common/ProtectedRoute';
 import AdminLayout from '../components/admin/layout/AdminLayout';
@@ -8,19 +8,15 @@ import HomePage from '../pages/public/HomePage';
 import NotFoundPage from '../pages/public/NotFoundPage';
 import AdminLogin from '../pages/admin/AdminLogin';
 
-// Protected admin pages
+// Protected admin pages (strictly aligned with live public portfolio sections)
 import AdminDashboard from '../pages/admin/AdminDashboard';
 import AdminHeroSettings from '../pages/admin/AdminHeroSettings';
 import AdminAbout from '../pages/admin/AdminAbout';
-import AdminWorkflow from '../pages/admin/AdminWorkflow';
 import AdminProjects from '../pages/admin/AdminProjects';
 import AdminSkills from '../pages/admin/AdminSkills';
 import AdminExperience from '../pages/admin/AdminExperience';
-import AdminCertificates from '../pages/admin/AdminCertificates';
 import AdminServices from '../pages/admin/AdminServices';
 import AdminFaqs from '../pages/admin/AdminFaqs';
-import AdminSeo from '../pages/admin/AdminSeo';
-import AdminTranslations from '../pages/admin/AdminTranslations';
 import MessagesInboxPage from '../pages/admin/MessagesInboxPage';
 
 export const AppRoutes: React.FC = () => {
@@ -43,23 +39,25 @@ export const AppRoutes: React.FC = () => {
         <Route path="dashboard" element={<AdminDashboard />} />
         <Route path="hero-settings" element={<AdminHeroSettings />} />
 
-        {/* Portfolio Content Routes */}
+        {/* Live Portfolio Section Managers */}
         <Route path="about" element={<AdminAbout />} />
-        <Route path="workflow" element={<AdminWorkflow />} />
+        <Route path="experience" element={<AdminExperience />} />
         <Route path="projects" element={<AdminProjects />} />
         <Route path="skills" element={<AdminSkills />} />
-        <Route path="experience" element={<AdminExperience />} />
-        <Route path="certificates" element={<AdminCertificates />} />
         <Route path="services" element={<AdminServices />} />
         <Route path="faqs" element={<AdminFaqs />} />
 
-        {/* Growth & Settings Routes */}
+        {/* Visitor Messages Inbox */}
         <Route path="messages" element={<MessagesInboxPage />} />
-        <Route path="seo" element={<AdminSeo />} />
-        <Route path="translations" element={<AdminTranslations />} />
+
+        {/* Legacy / Unused Admin Paths Redirect Cleanly */}
+        <Route path="workflow" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="certificates" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="seo" element={<Navigate to="/admin/hero-settings" replace />} />
+        <Route path="translations" element={<Navigate to="/admin/dashboard" replace />} />
       </Route>
 
-      {/* 404 Fallback / Redirect for undefined routes */}
+      {/* 404 Fallback */}
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
