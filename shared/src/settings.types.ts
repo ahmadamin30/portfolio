@@ -26,6 +26,8 @@ export interface SiteSettings {
   linkedinUrl?: string | null;
   twitterUrl?: string | null;
   emailContact?: string | null;
+  phoneNumber?: string | null;
+  whatsappNumber?: string | null;
 
   fullNameAr: string;
   fullNameEn: string;

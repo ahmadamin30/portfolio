@@ -32,6 +32,8 @@ model SiteSettings {
   linkedinUrl       String?
   twitterUrl        String?
   emailContact      String?
+  phoneNumber       String?
+  whatsappNumber    String?
 
   // Multilingual Profile/Bio fields
   fullNameAr        String   @default("")
@@ -115,6 +117,13 @@ model Skill {
   id           Int      @id @default(autoincrement())
   name         String
   category     String
+  iconKey      String?
+  noteAr       String?  @db.Text
+  noteEn       String?  @db.Text
+  noteTr       String?  @db.Text
+  focusAr      String?
+  focusEn      String?
+  focusTr      String?
   displayOrder Int      @default(0)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

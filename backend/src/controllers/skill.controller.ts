@@ -8,8 +8,14 @@ import { AppError } from '../middlewares/error.middleware';
 export interface CreateSkillDto {
   name?: string;
   category?: string;
-  proficiency?: number | string;
-  icon?: string;
+  iconKey?: string | null;
+  icon?: string | null;
+  noteAr?: string | null;
+  noteEn?: string | null;
+  noteTr?: string | null;
+  focusAr?: string | null;
+  focusEn?: string | null;
+  focusTr?: string | null;
   order?: number | string;
   displayOrder?: number | string;
 }
@@ -20,8 +26,14 @@ export interface CreateSkillDto {
 export interface UpdateSkillDto {
   name?: string;
   category?: string;
-  proficiency?: number | string;
-  icon?: string;
+  iconKey?: string | null;
+  icon?: string | null;
+  noteAr?: string | null;
+  noteEn?: string | null;
+  noteTr?: string | null;
+  focusAr?: string | null;
+  focusEn?: string | null;
+  focusTr?: string | null;
   order?: number | string;
   displayOrder?: number | string;
 }
@@ -42,7 +54,6 @@ export const getAllSkills = async (
 
     const skills = await prisma.skill.findMany({
       orderBy: [
-        { category: 'asc' },
         { displayOrder: 'asc' },
         { createdAt: 'asc' },
       ],
@@ -118,7 +129,20 @@ export const createSkill = async (
   next: NextFunction
 ): Promise<void> => {
   try {
-    const { name, category, order, displayOrder } = req.body;
+    const {
+      name,
+      category,
+      iconKey,
+      icon,
+      noteAr,
+      noteEn,
+      noteTr,
+      focusAr,
+      focusEn,
+      focusTr,
+      order,
+      displayOrder,
+    } = req.body;
 
     if (!name || typeof name !== 'string' || !name.trim()) {
       throw new AppError('Skill name is required', 400);
@@ -139,10 +163,24 @@ export const createSkill = async (
       orderNum = 0;
     }
 
+    const resolvedIconKey =
+      typeof iconKey === 'string' && iconKey.trim()
+        ? iconKey.trim().toLowerCase()
+        : typeof icon === 'string' && icon.trim()
+          ? icon.trim().toLowerCase()
+          : null;
+
     const newSkill = await prisma.skill.create({
       data: {
         name: name.trim(),
         category: category.trim(),
+        iconKey: resolvedIconKey,
+        noteAr: typeof noteAr === 'string' ? noteAr.trim() || null : null,
+        noteEn: typeof noteEn === 'string' ? noteEn.trim() || null : null,
+        noteTr: typeof noteTr === 'string' ? noteTr.trim() || null : null,
+        focusAr: typeof focusAr === 'string' ? focusAr.trim() || null : null,
+        focusEn: typeof focusEn === 'string' ? focusEn.trim() || null : null,
+        focusTr: typeof focusTr === 'string' ? focusTr.trim() || null : null,
         displayOrder: orderNum,
       },
     });
@@ -181,11 +219,31 @@ export const updateSkill = async (
       throw new AppError('Skill not found', 404);
     }
 
-    const { name, category, order, displayOrder } = req.body;
+    const {
+      name,
+      category,
+      iconKey,
+      icon,
+      noteAr,
+      noteEn,
+      noteTr,
+      focusAr,
+      focusEn,
+      focusTr,
+      order,
+      displayOrder,
+    } = req.body;
 
     interface SkillUpdateData {
       name?: string;
       category?: string;
+      iconKey?: string | null;
+      noteAr?: string | null;
+      noteEn?: string | null;
+      noteTr?: string | null;
+      focusAr?: string | null;
+      focusEn?: string | null;
+      focusTr?: string | null;
       displayOrder?: number;
     }
 
@@ -203,6 +261,32 @@ export const updateSkill = async (
         throw new AppError('Skill category cannot be empty', 400);
       }
       updateData.category = category.trim();
+    }
+
+    const rawIcon = iconKey !== undefined ? iconKey : icon;
+    if (rawIcon !== undefined) {
+      updateData.iconKey =
+        typeof rawIcon === 'string' && rawIcon.trim() ? rawIcon.trim().toLowerCase() : null;
+    }
+
+    if (noteAr !== undefined) {
+      updateData.noteAr = typeof noteAr === 'string' ? noteAr.trim() || null : null;
+    }
+    if (noteEn !== undefined) {
+      updateData.noteEn = typeof noteEn === 'string' ? noteEn.trim() || null : null;
+    }
+    if (noteTr !== undefined) {
+      updateData.noteTr = typeof noteTr === 'string' ? noteTr.trim() || null : null;
+    }
+
+    if (focusAr !== undefined) {
+      updateData.focusAr = typeof focusAr === 'string' ? focusAr.trim() || null : null;
+    }
+    if (focusEn !== undefined) {
+      updateData.focusEn = typeof focusEn === 'string' ? focusEn.trim() || null : null;
+    }
+    if (focusTr !== undefined) {
+      updateData.focusTr = typeof focusTr === 'string' ? focusTr.trim() || null : null;
     }
 
     const targetOrder = displayOrder !== undefined ? displayOrder : order;

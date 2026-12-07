@@ -174,14 +174,17 @@ export const markMessageAsRead = async (
       throw new AppError('Message not found', 404);
     }
 
+    const nextIsRead =
+      typeof req.body?.isRead === 'boolean' ? req.body.isRead : true;
+
     const updatedMessage = await prisma.message.update({
       where: { id },
-      data: { isRead: true },
+      data: { isRead: nextIsRead },
     });
 
     res.status(200).json({
       success: true,
-      message: 'Message marked as read',
+      message: nextIsRead ? 'Message marked as read' : 'Message marked as unread',
       data: updatedMessage,
     });
   } catch (error) {
